@@ -1,0 +1,862 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BK AI Workplace — Bridge 競合分析</title>
+<style>
+  :root {
+    --bg: #f8fafc;
+    --surface: #ffffff;
+    --card: #ffffff;
+    --accent: #2563eb;
+    --accent2: #f59e0b;
+    --accent3: #8b5cf6;
+    --text: #0f172a;
+    --muted: #64748b;
+    --green: #10b981;
+    --orange: #f59e0b;
+    --red: #ef4444;
+    --border: #e2e8f0;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: 'Segoe UI', 'Hiragino Sans', 'Noto Sans JP', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    line-height: 1.7;
+  }
+
+  /* ── Top Nav ── */
+  .topnav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 32px;
+    border-bottom: 1px solid var(--border);
+    background: #0f172a;
+    position: sticky;
+    top: 0;
+    z-index: 50;
+  }
+  .topnav-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .topnav .logo {
+    width: 32px; height: 32px;
+    background: var(--accent);
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.9rem; font-weight: 800; color: white;
+    text-decoration: none;
+  }
+  .topnav .title {
+    font-weight: 700; font-size: 1rem; color: #f1f5f9;
+  }
+  .topnav .title small {
+    display: block; font-size: 0.7rem; color: #94a3b8; font-weight: 400;
+  }
+  .nav-links {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+  .nav-links a {
+    color: #94a3b8;
+    text-decoration: none;
+    font-size: 0.85rem;
+    font-weight: 600;
+  }
+  .nav-links a:hover { opacity: 0.8; }
+
+  /* ── Main ── */
+  .main {
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: 48px 32px 80px;
+  }
+
+  /* ── Hero ── */
+  .hero {
+    text-align: center;
+    margin-bottom: 48px;
+  }
+  .tag {
+    display: inline-block;
+    background: rgba(37,99,235,0.06);
+    color: var(--accent);
+    font-size: 0.75rem;
+    font-weight: 700;
+    padding: 4px 12px;
+    border-radius: 6px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-bottom: 16px;
+  }
+  .hero h1 {
+    font-size: 2.4rem;
+    font-weight: 800;
+    color: var(--text);
+    letter-spacing: -0.02em;
+    margin-bottom: 12px;
+  }
+  .hero p {
+    color: var(--muted);
+    font-size: 1rem;
+    max-width: 600px;
+    margin: 0 auto;
+  }
+
+  /* ── Executive Summary ── */
+  .summary-box {
+    background: rgba(37,99,235,0.05);
+    border: 1px solid rgba(37,99,235,0.1);
+    border-radius: 8px;
+    padding: 28px 32px;
+    margin-bottom: 48px;
+    text-align: center;
+  }
+  .summary-box p {
+    font-size: 1.05rem;
+    color: var(--text);
+  }
+  .summary-box strong {
+    color: var(--accent3);
+  }
+
+  /* ── Section ── */
+  .section {
+    margin-bottom: 48px;
+  }
+  .section h2 {
+    font-size: 1.5rem;
+    font-weight: 700;
+    margin-bottom: 24px;
+    padding-bottom: 8px;
+    border-bottom: 2px solid rgba(37,99,235,0.08);
+  }
+
+  /* ── Comparison Table ── */
+  .table-wrap {
+    overflow-x: auto;
+    margin-bottom: 32px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.88rem;
+    min-width: 700px;
+  }
+  thead {
+    background: var(--surface);
+  }
+  th {
+    padding: 14px 16px;
+    text-align: left;
+    font-weight: 700;
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--muted);
+    border-bottom: 1px solid var(--border);
+  }
+  th:first-child { min-width: 140px; }
+  td {
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border);
+    color: var(--text);
+    vertical-align: top;
+  }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: rgba(255,255,255,0.02); }
+  tr.highlight td {
+    background: rgba(37,99,235,0.04);
+  }
+  .check { color: var(--green); font-weight: 700; }
+  .partial { color: var(--orange); font-weight: 700; }
+  .none { color: var(--red); opacity: 0.6; }
+  .cell-center { text-align: center; }
+
+  /* ── Competitor Cards ── */
+  .competitors {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+  .comp-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 28px;
+    transition: border-color 0.2s;
+  }
+  .comp-card:hover {
+    border-color: rgba(37,99,235,0.12);
+  }
+  .comp-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+    cursor: pointer;
+  }
+  .comp-header h3 {
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: var(--text);
+  }
+  .comp-header .comp-tag {
+    font-size: 0.7rem;
+    font-weight: 600;
+    padding: 3px 10px;
+    border-radius: 5px;
+  }
+  .comp-tag.closest { background: rgba(245,158,11,0.08); color: var(--accent2); }
+  .comp-tag.indirect { background: rgba(245,158,11,0.08); color: var(--orange); }
+  .comp-tag.oss { background: rgba(16,185,129,0.1); color: var(--green); }
+  .comp-tag.generic { background: rgba(100,116,139,0.15); color: var(--muted); }
+
+  .comp-desc {
+    color: var(--muted);
+    font-size: 0.88rem;
+    margin-bottom: 16px;
+  }
+
+  .comp-columns {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+  .comp-col h4 {
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 8px;
+  }
+  .comp-col.bridge-wins h4 { color: var(--green); }
+  .comp-col.they-win h4 { color: var(--orange); }
+  .comp-col ul {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .comp-col li {
+    font-size: 0.85rem;
+    color: var(--text);
+    padding-left: 16px;
+    position: relative;
+  }
+  .comp-col li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 8px;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+  }
+  .comp-col.bridge-wins li::before { background: var(--green); }
+  .comp-col.they-win li::before { background: var(--orange); }
+
+  /* ── Unique Value ── */
+  .value-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+  .value-card {
+    background: var(--card);
+    border: 1px solid rgba(37,99,235,0.06);
+    border-radius: 12px;
+    padding: 24px;
+  }
+  .value-card .icon {
+    font-size: 2rem;
+    margin-bottom: 12px;
+  }
+  .value-card h3 {
+    font-size: 1rem;
+    font-weight: 700;
+    margin-bottom: 8px;
+    color: var(--text);
+  }
+  .value-card p {
+    font-size: 0.85rem;
+    color: var(--muted);
+  }
+
+  /* ── Position Chart ── */
+  .position-chart {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 32px;
+    position: relative;
+    height: 400px;
+    margin-bottom: 16px;
+  }
+  .axis-label-y {
+    position: absolute;
+    left: 0;
+    top: 50%;
+    transform: rotate(-90deg) translateY(-50%);
+    transform-origin: center center;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+  .axis-label-x {
+    position: absolute;
+    bottom: 8px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--muted);
+  }
+  .axis-line-y {
+    position: absolute;
+    left: 60px;
+    top: 20px;
+    bottom: 40px;
+    width: 1px;
+    background: rgba(0,0,0,0.12);
+  }
+  .axis-line-x {
+    position: absolute;
+    left: 60px;
+    right: 20px;
+    bottom: 40px;
+    height: 1px;
+    background: rgba(0,0,0,0.12);
+  }
+  .plot-dot {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    text-align: center;
+    white-space: nowrap;
+  }
+  .plot-dot .dot {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    margin: 0 auto 4px;
+  }
+  .plot-dot .dot-label {
+    font-size: 0.72rem;
+    font-weight: 600;
+  }
+
+  /* ── Conclusion ── */
+  .conclusion-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+  .conclusion-item {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+  }
+  .conclusion-item h4 {
+    font-size: 0.82rem;
+    font-weight: 700;
+    margin-bottom: 8px;
+  }
+  .conclusion-item p {
+    font-size: 0.85rem;
+    color: var(--muted);
+  }
+
+  /* ── Footer ── */
+  .footer {
+    text-align: center;
+    padding: 32px;
+    font-size: 0.8rem;
+    color: var(--muted);
+    border-top: 1px solid var(--border);
+    margin-top: 48px;
+  }
+
+  /* ── Page Nav ── */
+  .page-nav {
+    display: flex;
+    gap: 6px;
+  }
+  .page-nav a {
+    color: #94a3b8;
+    text-decoration: none;
+    font-size: 0.75rem;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 5px;
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.08);
+    transition: color 0.15s, background 0.15s;
+  }
+  .page-nav a:hover, .page-nav a.current {
+    color: #f1f5f9;
+    background: rgba(37,99,235,0.3);
+  }
+
+  /* ── Responsive ── */
+  @media (max-width: 768px) {
+    .main { padding: 24px 16px 60px; }
+    .hero h1 { font-size: 1.8rem; }
+    .comp-columns { grid-template-columns: 1fr; }
+    .value-grid { grid-template-columns: 1fr; }
+    .conclusion-grid { grid-template-columns: 1fr; }
+    .position-chart { height: 360px; overflow: hidden; }
+    .plot-dot .dot-label { font-size: 0.62rem; }
+    .plot-dot .dot { width: 10px; height: 10px; }
+    .axis-label-y { font-size: 0.65rem; left: -4px; }
+    .axis-label-x { font-size: 0.65rem; }
+    .axis-line-y { left: 40px; }
+    .axis-line-x { left: 40px; }
+    .topnav { flex-direction: column; gap: 8px; padding: 10px 16px; }
+    .page-nav { flex-wrap: wrap; justify-content: center; }
+    .nav-links { flex-wrap: wrap; justify-content: center; gap: 6px; }
+  }
+  @media (max-width: 480px) {
+    .position-chart { height: 300px; padding: 20px 16px; }
+    .plot-dot .dot-label { font-size: 0.58rem; }
+    .hero h1 { font-size: 1.5rem; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Top Nav -->
+<nav class="topnav" aria-label="サイトナビゲーション">
+  <div class="topnav-left">
+    <a href="index.html" class="logo" aria-label="トップページへ">B</a>
+    <div class="title">Bridge <small>競合分析レポート</small></div>
+  </div>
+  <div class="page-nav" role="navigation" aria-label="ページ一覧">
+    <a href="index.html">トップ</a>
+    <a href="demo.html">デモ</a>
+    <a href="slides.html">スライド</a>
+    <a href="analysis.html" class="current">分析</a>
+    <a href="settings.html">設定</a>
+  </div>
+</nav>
+
+<main class="main" role="main" aria-label="競合分析レポート">
+
+  <!-- Hero -->
+  <div class="hero">
+    <div class="tag">競合分析</div>
+    <h1>市場ポジション分析</h1>
+    <p>エンジニア・経営層・デザイナー間のコミュニケーションギャップを解決するツール8サービスとの比較（2026年3月調査）</p>
+  </div>
+
+  <!-- Executive Summary -->
+  <div class="summary-box">
+    <p>Bridge と完全に同じコンセプト（三者間自然言語翻訳 + プロジェクト/デザインデータ統合 + ニーズ分析）を提供するサービスは<strong>現時点で存在しない</strong></p>
+  </div>
+
+  <!-- Comparison Table -->
+  <div class="section">
+    <h2>競合マッピング</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>サービス</th>
+            <th class="cell-center">言語翻訳</th>
+            <th class="cell-center">データ統合</th>
+            <th class="cell-center">デザイン統合</th>
+            <th class="cell-center">ニーズ分析</th>
+            <th class="cell-center">セルフホスト</th>
+            <th>対象</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr class="highlight">
+            <td><strong>BK Bridge</strong></td>
+            <td class="cell-center"><span class="check">&#10003; 三者間</span></td>
+            <td class="cell-center"><span class="check">&#10003; DevLake</span></td>
+            <td class="cell-center"><span class="check">&#10003; Figma</span></td>
+            <td class="cell-center"><span class="check">&#10003; AI分析</span></td>
+            <td class="cell-center"><span class="check">&#10003;</span></td>
+            <td>Eng ↔ Mgr ↔ Des</td>
+          </tr>
+          <tr>
+            <td>Pensero AI</td>
+            <td class="cell-center"><span class="partial">&#9888; 一方向</span></td>
+            <td class="cell-center"><span class="partial">&#9888; 部分的</span></td>
+            <td class="cell-center"><span class="none">&#10005;</span></td>
+            <td class="cell-center"><span class="none">&#10005;</span></td>
+            <td class="cell-center"><span class="none">&#10005; SaaS</span></td>
+            <td>Eng → Mgr</td>
+          </tr>
+          <tr>
+            <td>LinearB</td>
+            <td class="cell-center"><span class="none">&#10005;</span></td>
+            <td class="cell-center"><span class="check">&#10003; Git</span></td>
+            <td class="cell-center"><span class="none">&#10005;</span></td>
+            <td class="cell-center"><span class="none">&#10005;</span></td>
+            <td class="cell-center"><span class="none">&#10005; SaaS</span></td>
+            <td>Eng Lead</td>
+          </tr>
+          <tr>
+            <td>Jellyfish</td>
+            <td class="cell-center"><span class="none">&#10005;</span></td>
+            <td class="cell-center"><span class="check">&#10003; 多ソース</span></td>
+            <td class="cell-center"><span class="none">&#10005;</span></td>
+            <td class="cell-center"><span class="partial">&#9888; 手動</span></td>
+            <td class="cell-center"><span class="none">&#10005; SaaS</span></td>
+            <td>VP/CTO</td>
+          </tr>
+          <tr>
+            <td>Swarmia</td>
+            <td class="cell-center"><span class="none">&#10005;</span></td>
+            <td class="cell-center"><span class="check">&#10003; Git/Jira</span></td>
+            <td class="cell-center"><span class="none">&#10005;</span></td>
+            <td class="cell-center"><span class="none">&#10005;</span></td>
+            <td class="cell-center"><span class="none">&#10005; SaaS</span></td>
+            <td>Eng Team</td>
+          </tr>
+          <tr>
+            <td>Faros AI</td>
+            <td class="cell-center"><span class="none">&#10005;</span></td>
+            <td class="cell-center"><span class="check">&#10003; 多ソース</span></td>
+            <td class="cell-center"><span class="none">&#10005;</span></td>
+            <td class="cell-center"><span class="none">&#10005;</span></td>
+            <td class="cell-center"><span class="partial">&#9888;</span></td>
+            <td>Data Team</td>
+          </tr>
+          <tr>
+            <td>DevLake + Grafana</td>
+            <td class="cell-center"><span class="none">&#10005;</span></td>
+            <td class="cell-center"><span class="check">&#10003; OSS</span></td>
+            <td class="cell-center"><span class="none">&#10005;</span></td>
+            <td class="cell-center"><span class="none">&#10005;</span></td>
+            <td class="cell-center"><span class="check">&#10003;</span></td>
+            <td>Eng</td>
+          </tr>
+          <tr>
+            <td>ChatGPT / Claude</td>
+            <td class="cell-center"><span class="partial">&#9888; 手動</span></td>
+            <td class="cell-center"><span class="none">&#10005;</span></td>
+            <td class="cell-center"><span class="none">&#10005;</span></td>
+            <td class="cell-center"><span class="partial">&#9888; 手動</span></td>
+            <td class="cell-center"><span class="none">&#10005;</span></td>
+            <td>汎用</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Competitor Details -->
+  <div class="section">
+    <h2>競合詳細</h2>
+    <div class="competitors">
+
+      <!-- Pensero AI -->
+      <div class="comp-card">
+        <div class="comp-header" onclick="this.parentElement.classList.toggle('expanded')">
+          <h3>1. Pensero AI</h3>
+          <span class="comp-tag closest">最も近い競合</span>
+        </div>
+        <p class="comp-desc">AIを使ってエンジニアリングデータを経営層向けに翻訳するSaaS。</p>
+        <div class="comp-columns">
+          <div class="comp-col bridge-wins">
+            <h4>Bridge の優位性</h4>
+            <ul>
+              <li>三者間翻訳（Penseroは一方向のみ）</li>
+              <li>Figma API連携でデザインデータ統合</li>
+              <li>6方向のニーズ分析エンジン</li>
+              <li>完全セルフホスト可能</li>
+              <li>Open WebUI統合で学習コストゼロ</li>
+            </ul>
+          </div>
+          <div class="comp-col they-win">
+            <h4>Pensero の優位性</h4>
+            <ul>
+              <li>SaaSのため即座に導入可能</li>
+              <li>専用ダッシュボードが洗練</li>
+              <li>大規模チーム向けの実績あり</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- LinearB -->
+      <div class="comp-card">
+        <div class="comp-header">
+          <h3>2. LinearB</h3>
+          <span class="comp-tag indirect">間接競合</span>
+        </div>
+        <p class="comp-desc">Gitリポジトリを分析し、開発効率のメトリクスを可視化するプラットフォーム。</p>
+        <div class="comp-columns">
+          <div class="comp-col bridge-wins">
+            <h4>Bridge の優位性</h4>
+            <ul>
+              <li>自然言語での対話型（ダッシュボード不要）</li>
+              <li>三者間の言語翻訳機能</li>
+              <li>経営層が直接使える設計</li>
+            </ul>
+          </div>
+          <div class="comp-col they-win">
+            <h4>LinearB の優位性</h4>
+            <ul>
+              <li>Git分析の深さと精度</li>
+              <li>エンジニアリーダー向け機能が豊富</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- Jellyfish -->
+      <div class="comp-card">
+        <div class="comp-header">
+          <h3>3. Jellyfish</h3>
+          <span class="comp-tag indirect">間接競合</span>
+        </div>
+        <p class="comp-desc">エンジニアリング投資と事業成果を紐付ける経営層向けプラットフォーム。</p>
+        <div class="comp-columns">
+          <div class="comp-col bridge-wins">
+            <h4>Bridge の優位性</h4>
+            <ul>
+              <li>チャット対話型で気軽に使える</li>
+              <li>デザイン統合・三者間翻訳</li>
+              <li>導入コストが低い</li>
+            </ul>
+          </div>
+          <div class="comp-col they-win">
+            <h4>Jellyfish の優位性</h4>
+            <ul>
+              <li>コスト配分・ROI分析に強い</li>
+              <li>エンタープライズ実績</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- Swarmia -->
+      <div class="comp-card">
+        <div class="comp-header">
+          <h3>4. Swarmia</h3>
+          <span class="comp-tag indirect">間接競合</span>
+        </div>
+        <p class="comp-desc">開発チームの生産性を可視化し、ボトルネックを特定するツール。</p>
+        <div class="comp-columns">
+          <div class="comp-col bridge-wins">
+            <h4>Bridge の優位性</h4>
+            <ul>
+              <li>経営層・デザイナーも対象</li>
+              <li>言語翻訳・チャットUI</li>
+            </ul>
+          </div>
+          <div class="comp-col they-win">
+            <h4>Swarmia の優位性</h4>
+            <ul>
+              <li>チーム内ボトルネック検出が精緻</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- Faros AI -->
+      <div class="comp-card">
+        <div class="comp-header">
+          <h3>5. Faros AI</h3>
+          <span class="comp-tag indirect">間接競合</span>
+        </div>
+        <p class="comp-desc">複数のデータソースからエンジニアリングメトリクスを統合するプラットフォーム。</p>
+        <div class="comp-columns">
+          <div class="comp-col bridge-wins">
+            <h4>Bridge の優位性</h4>
+            <ul>
+              <li>AI対話・言語翻訳レイヤー</li>
+              <li>完全セルフホスト</li>
+            </ul>
+          </div>
+          <div class="comp-col they-win">
+            <h4>Faros の優位性</h4>
+            <ul>
+              <li>多数のデータコネクタ</li>
+              <li>データパイプライン構築に強い</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- DevLake + Grafana -->
+      <div class="comp-card">
+        <div class="comp-header">
+          <h3>6. DevLake + Grafana（OSS）</h3>
+          <span class="comp-tag oss">OSS / 内部利用</span>
+        </div>
+        <p class="comp-desc">Bridge が内部で使用しているのと同じOSSスタック。</p>
+        <div class="comp-columns">
+          <div class="comp-col bridge-wins">
+            <h4>Bridge の優位性</h4>
+            <ul>
+              <li>AI翻訳レイヤーを追加した上位互換</li>
+              <li>経営層がGrafanaを学ぶ必要なし</li>
+              <li>チャットで聞くだけの簡単UI</li>
+            </ul>
+          </div>
+          <div class="comp-col they-win">
+            <h4>DevLake+Grafana の優位性</h4>
+            <ul>
+              <li>完全無料のOSS</li>
+              <li>ダッシュボードの柔軟なカスタマイズ</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- ChatGPT / Claude -->
+      <div class="comp-card">
+        <div class="comp-header">
+          <h3>7. ChatGPT / Claude 直接利用</h3>
+          <span class="comp-tag generic">汎用AI</span>
+        </div>
+        <p class="comp-desc">汎用AIにプロジェクト情報を手動入力して翻訳させる運用。</p>
+        <div class="comp-columns">
+          <div class="comp-col bridge-wins">
+            <h4>Bridge の優位性</h4>
+            <ul>
+              <li>プロジェクトデータと自動連携</li>
+              <li>ロール自動判定</li>
+              <li>ニーズ分析の自動化</li>
+              <li>データ鮮度を保証</li>
+            </ul>
+          </div>
+          <div class="comp-col they-win">
+            <h4>汎用AI の優位性</h4>
+            <ul>
+              <li>インフラ構築不要</li>
+              <li>即座に利用可能</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Unique Value -->
+  <div class="section">
+    <h2>Bridge のユニークな価値</h2>
+    <div class="value-grid">
+      <div class="value-card">
+        <div class="icon">🔄</div>
+        <h3>三者間言語翻訳</h3>
+        <p>既存ツールはほぼ全て「エンジニア→経営層」の一方向。Bridgeは経営層↔エンジニア↔デザイナーの三者間翻訳をサポート。</p>
+      </div>
+      <div class="value-card">
+        <div class="icon">🎨</div>
+        <h3>デザインデータ統合</h3>
+        <p>Figma REST APIと連携し、コンポーネント一覧・レビューコメント・バージョン履歴をリアルタイム取得。競合にこの機能はない。</p>
+      </div>
+      <div class="value-card">
+        <div class="icon">🤝</div>
+        <h3>三者間ニーズ分析</h3>
+        <p>6方向（経営層↔エンジニア、経営層↔デザイナー、エンジニア↔デザイナー）のニーズを自動抽出。会議前の論点整理に有効。</p>
+      </div>
+      <div class="value-card">
+        <div class="icon">🏠</div>
+        <h3>完全セルフホスト</h3>
+        <p>Docker Compose一発で自社環境にデプロイ可能。機密データが外部に出ない。Open WebUI統合で学習コストゼロ。</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Market Position -->
+  <div class="section">
+    <h2>市場ポジショニング</h2>
+    <div class="position-chart">
+      <div class="axis-label-y">多言語翻訳（ビジネス / 技術 / デザイン） →</div>
+      <div class="axis-label-x">データ統合の深さ（DevLake + Figma） →</div>
+      <div class="axis-line-y"></div>
+      <div class="axis-line-x"></div>
+
+      <!-- BK Bridge -->
+      <div class="plot-dot" style="left: 82%; top: 12%;">
+        <div class="dot" style="background: var(--accent); width: 20px; height: 20px; box-shadow: 0 0 16px rgba(37,99,235,0.25);"></div>
+        <div class="dot-label" style="color: var(--accent); font-size: 0.82rem;">BK Bridge</div>
+      </div>
+      <!-- Pensero -->
+      <div class="plot-dot" style="left: 38%; top: 32%;">
+        <div class="dot" style="background: var(--accent2);"></div>
+        <div class="dot-label" style="color: var(--accent2);">Pensero AI</div>
+      </div>
+      <!-- Jellyfish -->
+      <div class="plot-dot" style="left: 50%; top: 58%;">
+        <div class="dot" style="background: var(--orange);"></div>
+        <div class="dot-label" style="color: var(--orange);">Jellyfish</div>
+      </div>
+      <!-- LinearB -->
+      <div class="plot-dot" style="left: 34%; top: 66%;">
+        <div class="dot" style="background: var(--accent3);"></div>
+        <div class="dot-label" style="color: var(--accent3);">LinearB</div>
+      </div>
+      <!-- Swarmia -->
+      <div class="plot-dot" style="left: 48%; top: 74%;">
+        <div class="dot" style="background: var(--green);"></div>
+        <div class="dot-label" style="color: var(--green);">Swarmia</div>
+      </div>
+      <!-- DevLake+Grafana -->
+      <div class="plot-dot" style="left: 52%; top: 82%;">
+        <div class="dot" style="background: var(--muted);"></div>
+        <div class="dot-label">DevLake+Grafana</div>
+      </div>
+      <!-- Faros -->
+      <div class="plot-dot" style="left: 72%; top: 82%;">
+        <div class="dot" style="background: var(--muted);"></div>
+        <div class="dot-label">Faros AI</div>
+      </div>
+      <!-- ChatGPT -->
+      <div class="plot-dot" style="left: 18%; top: 45%;">
+        <div class="dot" style="background: rgba(0,0,0,0.15);"></div>
+        <div class="dot-label">ChatGPT/Claude</div>
+      </div>
+    </div>
+    <p style="text-align: center; font-size: 0.88rem; color: var(--muted);">
+      Bridge は「多言語翻訳 × データ統合（開発+デザイン）」の右上に位置。三者間翻訳とFigma統合を兼ね備えるサービスは他にない。
+    </p>
+  </div>
+
+  <!-- Conclusion -->
+  <div class="section">
+    <h2>結論</h2>
+    <div class="conclusion-grid">
+      <div class="conclusion-item">
+        <h4 style="color: var(--accent2);">直接競合</h4>
+        <p>Pensero AI が最も近いが、一方向翻訳・SaaS限定・デザイン統合なしで差別化は明確</p>
+      </div>
+      <div class="conclusion-item">
+        <h4 style="color: var(--orange);">間接競合</h4>
+        <p>LinearB, Jellyfish, Swarmia はメトリクス可視化で重複するが、言語翻訳・デザイン統合機能を持たない</p>
+      </div>
+      <div class="conclusion-item">
+        <h4 style="color: var(--green);">Bridge の防御壁</h4>
+        <p>三者間翻訳 + Figma統合 + ニーズ分析(6方向) + セルフホスト + 既存UI統合の組み合わせは現時点で他にない</p>
+      </div>
+      <div class="conclusion-item">
+        <h4 style="color: var(--accent3);">リスク</h4>
+        <p>大手SaaSがAI翻訳機能を追加する可能性は中期的にある。ただしデザイン統合まで実装する競合は短期的には出にくい</p>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<div class="footer" role="contentinfo">BK AI Workplace — Bridge v1.2</div>
+
+</body>
+</html>

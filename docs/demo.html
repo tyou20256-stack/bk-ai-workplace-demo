@@ -1,0 +1,1403 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BK AI Workplace — Bridge デモ</title>
+<style>
+  :root {
+    --bg: #f8fafc;
+    --sidebar: #0f172a;
+    --chat-bg: #ffffff;
+    --input-bg: #f1f5f9;
+    --accent: #2563eb;
+    --accent2: #8b5cf6;
+    --text: #0f172a;
+    --muted: #64748b;
+    --green: #10b981;
+    --orange: #f59e0b;
+    --red: #ef4444;
+    --border: #e2e8f0;
+    --contractor: #06b6d4;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: 'Segoe UI', 'Hiragino Sans', 'Noto Sans JP', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    height: 100vh;
+    display: flex;
+    overflow: hidden;
+  }
+
+  /* ── Sidebar ── */
+  .sidebar {
+    width: 280px;
+    background: var(--sidebar);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+  }
+  .sidebar-header {
+    padding: 20px 16px;
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .sidebar-header .logo {
+    width: 32px; height: 32px;
+    background: var(--accent);
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1rem; font-weight: 800; color: white;
+  }
+  .sidebar-header .name { font-weight: 700; font-size: 0.95rem; color: #f1f5f9; }
+  .sidebar-header .name small { display: block; font-size: 0.7rem; color: #94a3b8; font-weight: 400; }
+
+  /* ── Project Selector ── */
+  .project-section {
+    padding: 12px;
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+  }
+  .project-section-label {
+    font-size: 0.65rem;
+    color: #64748b;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    font-weight: 600;
+    padding: 0 4px 8px;
+  }
+  .project-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 10px;
+    border-radius: 8px;
+    cursor: pointer;
+    margin-bottom: 2px;
+    transition: background 0.15s;
+  }
+  .project-item:hover { background: rgba(255,255,255,0.05); }
+  .project-item.active { background: rgba(37,99,235,0.2); }
+  .project-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+  .project-dot.active { background: var(--green); }
+  .project-dot.planning { background: var(--orange); }
+  .project-dot.paused { background: var(--muted); }
+  .project-info {
+    flex: 1;
+    min-width: 0;
+  }
+  .project-name {
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: #e2e8f0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .project-item.active .project-name { color: #f1f5f9; }
+  .project-desc {
+    font-size: 0.68rem;
+    color: #64748b;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .project-progress {
+    font-size: 0.7rem;
+    font-weight: 700;
+    color: #94a3b8;
+    flex-shrink: 0;
+  }
+
+  .new-chat {
+    margin: 10px 12px 6px;
+    padding: 10px 14px;
+    background: var(--accent);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 0.85rem;
+    font-weight: 600;
+    text-align: left;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .new-chat:hover { opacity: 0.9; }
+
+  .chat-list { flex: 1; overflow-y: auto; padding: 8px; }
+  .chat-item {
+    padding: 10px 12px;
+    border-radius: 8px;
+    font-size: 0.85rem;
+    color: #94a3b8;
+    cursor: pointer;
+    margin-bottom: 2px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .chat-item:hover { background: rgba(255,255,255,0.05); }
+  .chat-item.active { background: rgba(37,99,235,0.2); color: #f1f5f9; }
+  .chat-date { font-size: 0.7rem; color: #64748b; padding: 12px 12px 4px; font-weight: 600; }
+
+  .sidebar-footer {
+    padding: 12px;
+    border-top: 1px solid rgba(255,255,255,0.06);
+    display: flex; align-items: center; gap: 10px;
+  }
+  .avatar {
+    width: 32px; height: 32px;
+    border-radius: 50%;
+    background: var(--accent);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.8rem; font-weight: 700; color: white;
+  }
+  .avatar.contractor-avatar { background: var(--contractor); }
+  .user-info { font-size: 0.8rem; color: #94a3b8; }
+  .user-info .role-tag {
+    font-size: 0.65rem;
+    background: rgba(245,158,11,0.12);
+    color: var(--accent2);
+    padding: 1px 6px;
+    border-radius: 4px;
+    font-weight: 600;
+  }
+  .role-tag.contractor-tag { background: rgba(6,182,212,0.12); color: var(--contractor); }
+
+  /* ── Main Chat ── */
+  .main {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+  }
+  .chat-header {
+    padding: 14px 24px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .chat-header h2 { font-size: 1rem; font-weight: 600; }
+  .model-badge {
+    font-size: 0.75rem;
+    background: rgba(37,99,235,0.06);
+    color: var(--accent);
+    padding: 3px 10px;
+    border-radius: 6px;
+    font-weight: 600;
+  }
+
+  .messages {
+    flex: 1;
+    overflow-y: auto;
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
+
+  .msg { max-width: 800px; width: 100%; margin: 0 auto; display: flex; gap: 14px; }
+  .msg.user { justify-content: flex-end; }
+  .msg.user .bubble {
+    background: var(--accent);
+    color: white;
+    border-radius: 8px 16px 4px 16px;
+    padding: 12px 18px;
+    max-width: 500px;
+    font-size: 0.95rem;
+    line-height: 1.6;
+  }
+  .msg.ai .ai-avatar {
+    width: 32px; height: 32px; flex-shrink: 0;
+    background: var(--accent);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.9rem;
+  }
+  .msg.ai .bubble {
+    background: var(--chat-bg);
+    border: 1px solid var(--border);
+    border-radius: 4px 16px 16px 16px;
+    padding: 18px 22px;
+    max-width: 680px;
+    font-size: 0.93rem;
+    line-height: 1.8;
+  }
+  .msg.ai .bubble h3 {
+    font-size: 1rem;
+    color: var(--accent2);
+    margin: 16px 0 8px;
+    font-weight: 700;
+  }
+  .msg.ai .bubble h3:first-child { margin-top: 0; }
+  .msg.ai .bubble ul { padding-left: 20px; margin: 4px 0; }
+  .msg.ai .bubble li { margin: 4px 0; color: var(--muted); }
+  .msg.ai .bubble li strong { color: var(--text); }
+  .msg.ai .bubble .metric {
+    display: inline-block;
+    background: rgba(37,99,235,0.05);
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-weight: 600;
+    color: var(--accent);
+    font-size: 0.85rem;
+  }
+  .msg.ai .bubble .warn {
+    display: inline-block;
+    background: rgba(217,119,6,0.12);
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-weight: 600;
+    color: var(--orange);
+    font-size: 0.85rem;
+  }
+  .msg.ai .bubble .critical {
+    display: inline-block;
+    background: rgba(248,113,113,0.12);
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-weight: 600;
+    color: var(--red);
+    font-size: 0.85rem;
+  }
+  .msg.ai .bubble .ok {
+    display: inline-block;
+    background: rgba(16,185,129,0.08);
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-weight: 600;
+    color: var(--green);
+    font-size: 0.85rem;
+  }
+  .msg.ai .bubble .source {
+    margin-top: 12px;
+    font-size: 0.75rem;
+    color: var(--muted);
+    border-top: 1px solid var(--border);
+    padding-top: 8px;
+  }
+  .msg.ai .bubble .source span {
+    background: rgba(0,0,0,0.06);
+    padding: 2px 6px;
+    border-radius: 3px;
+    margin-left: 4px;
+  }
+  .msg.ai .bubble .translation-box {
+    background: rgba(37,99,235,0.03);
+    border-left: 3px solid var(--accent);
+    padding: 10px 14px;
+    margin: 8px 0;
+    border-radius: 0 6px 6px 0;
+    font-size: 0.88rem;
+  }
+  .msg.ai .bubble .translation-box .from { color: var(--muted); font-size: 0.82rem; }
+  .msg.ai .bubble .translation-box .arrow { color: var(--accent); font-weight: 700; margin: 4px 0; }
+  .msg.ai .bubble .translation-box .to { color: var(--text); font-weight: 600; }
+
+  .msg.ai .bubble .restricted-notice {
+    background: rgba(6,182,212,0.06);
+    border: 1px solid rgba(6,182,212,0.15);
+    border-radius: 8px;
+    padding: 12px 16px;
+    margin: 8px 0;
+    font-size: 0.82rem;
+    color: var(--contractor);
+  }
+
+  /* ── Typing indicator ── */
+  .typing { display: flex; gap: 4px; padding: 8px 0; }
+  .typing span {
+    width: 6px; height: 6px;
+    background: var(--muted);
+    border-radius: 50%;
+    animation: blink 1.4s infinite;
+  }
+  .typing span:nth-child(2) { animation-delay: 0.2s; }
+  .typing span:nth-child(3) { animation-delay: 0.4s; }
+  @keyframes blink { 0%,80%,100% { opacity: 0.3; } 40% { opacity: 1; } }
+
+  /* ── Input ── */
+  .input-area {
+    padding: 16px 24px;
+    border-top: 1px solid var(--border);
+  }
+  .input-wrap {
+    max-width: 800px;
+    margin: 0 auto;
+    display: flex;
+    gap: 8px;
+  }
+  .input-wrap input {
+    flex: 1;
+    background: var(--input-bg);
+    border: 1px solid rgba(37,99,235,0.08);
+    color: var(--text);
+    padding: 12px 18px;
+    border-radius: 12px;
+    font-size: 0.95rem;
+    outline: none;
+  }
+  .input-wrap input:focus { border-color: var(--accent); }
+  .input-wrap input::placeholder { color: var(--muted); }
+  .send-btn {
+    background: var(--accent);
+    border: none;
+    color: white;
+    width: 44px; height: 44px;
+    border-radius: 12px;
+    cursor: pointer;
+    font-size: 1.2rem;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .send-btn:hover { opacity: 0.9; }
+  .input-hint {
+    text-align: center;
+    font-size: 0.7rem;
+    color: var(--muted);
+    margin-top: 6px;
+  }
+
+  /* ── Dashboard Panel ── */
+  .panel {
+    width: 320px;
+    background: var(--sidebar);
+    border-left: 1px solid var(--border);
+    overflow-y: auto;
+    padding: 20px 16px;
+    flex-shrink: 0;
+  }
+  .panel h3 {
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--accent);
+    margin-bottom: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+  .panel-card {
+    background: var(--chat-bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px;
+    margin-bottom: 12px;
+  }
+  .panel-card .label { font-size: 0.75rem; color: var(--muted); margin-bottom: 4px; }
+  .panel-card .value { font-size: 1.5rem; font-weight: 800; }
+  .panel-card .value.good { color: var(--green); }
+  .panel-card .value.warn { color: var(--orange); }
+  .panel-card .value.bad { color: var(--red); }
+  .panel-card .sub { font-size: 0.75rem; color: var(--muted); margin-top: 4px; }
+
+  .progress-bar {
+    width: 100%;
+    height: 6px;
+    background: rgba(0,0,0,0.08);
+    border-radius: 3px;
+    margin-top: 6px;
+    overflow: hidden;
+  }
+  .progress-bar .fill {
+    height: 100%;
+    border-radius: 3px;
+    transition: width 1s ease;
+  }
+
+  .blocker-item {
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 0.82rem;
+  }
+  .blocker-item:last-child { border: none; }
+  .blocker-item .title { color: var(--text); font-weight: 600; }
+  .blocker-item .detail { color: var(--muted); margin-top: 2px; }
+  .blocker-item .badge {
+    display: inline-block;
+    font-size: 0.65rem;
+    padding: 1px 6px;
+    border-radius: 3px;
+    font-weight: 600;
+  }
+  .badge.urgent { background: rgba(248,113,113,0.15); color: var(--red); }
+  .badge.waiting { background: rgba(245,158,11,0.08); color: var(--orange); }
+
+  /* ── Role Tabs ── */
+  .role-tabs {
+    display: flex;
+    gap: 4px;
+    background: var(--input-bg);
+    padding: 4px;
+    border-radius: 10px;
+  }
+  .role-tab {
+    padding: 6px 14px;
+    border-radius: 8px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+    color: var(--muted);
+    border: none;
+    background: transparent;
+    transition: all 0.2s;
+  }
+  .role-tab.active {
+    background: var(--accent);
+    color: white;
+  }
+  .role-tab.active[data-role="contractor"] {
+    background: var(--contractor);
+  }
+  .role-tab:hover:not(.active) {
+    background: rgba(0,0,0,0.06);
+  }
+
+  /* ── Demo banner ── */
+  .demo-banner {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    background: var(--accent);
+    color: white;
+    text-align: center;
+    padding: 6px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    z-index: 1000;
+    letter-spacing: 0.03em;
+  }
+  body { padding-top: 28px; }
+
+  /* ── Page Nav ── */
+  .page-nav {
+    position: fixed;
+    top: 28px;
+    right: 16px;
+    display: flex;
+    gap: 6px;
+    z-index: 999;
+  }
+  .page-nav a {
+    color: var(--muted);
+    text-decoration: none;
+    font-size: 0.72rem;
+    font-weight: 600;
+    padding: 3px 8px;
+    border-radius: 4px;
+    background: rgba(0,0,0,0.03);
+    border: 1px solid rgba(0,0,0,0.06);
+    transition: color 0.15s, background 0.15s;
+  }
+  .page-nav a:hover, .page-nav a.current {
+    color: var(--accent);
+    background: rgba(37,99,235,0.04);
+  }
+
+  /* ── Mobile hamburger ── */
+  .hamburger {
+    display: none;
+    position: fixed;
+    top: 34px;
+    left: 12px;
+    z-index: 1001;
+    background: var(--sidebar);
+    border: 1px solid rgba(255,255,255,0.1);
+    color: #f1f5f9;
+    width: 36px; height: 36px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 1.2rem;
+    align-items: center;
+    justify-content: center;
+  }
+  .sidebar-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.5);
+    z-index: 998;
+  }
+  .sidebar-overlay.show { display: block; }
+
+  /* ── Settings indicator ── */
+  .settings-indicator {
+    margin: 8px 12px;
+    padding: 8px 12px;
+    background: rgba(37,99,235,0.03);
+    border: 1px solid rgba(37,99,235,0.06);
+    border-radius: 8px;
+    font-size: 0.72rem;
+    color: var(--muted);
+  }
+  .settings-indicator .si-title {
+    color: var(--accent);
+    font-weight: 600;
+    margin-bottom: 4px;
+    font-size: 0.74rem;
+  }
+  .settings-indicator .si-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 3px;
+    margin-top: 4px;
+  }
+  .settings-indicator .si-tag {
+    background: rgba(37,99,235,0.05);
+    color: var(--accent);
+    padding: 1px 5px;
+    border-radius: 3px;
+    font-size: 0.65rem;
+    font-weight: 600;
+  }
+  .settings-indicator a {
+    color: var(--accent);
+    text-decoration: none;
+    font-size: 0.7rem;
+  }
+  .settings-indicator a:hover { text-decoration: underline; }
+
+  /* ── Cross-project overview banner ── */
+  .overview-banner {
+    background: rgba(37,99,235,0.04);
+    border: 1px solid rgba(37,99,235,0.1);
+    border-radius: 10px;
+    padding: 16px 20px;
+    margin-bottom: 20px;
+  }
+  .overview-banner h4 {
+    font-size: 0.88rem;
+    font-weight: 700;
+    color: var(--accent);
+    margin-bottom: 10px;
+  }
+  .overview-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 10px;
+  }
+  .overview-item {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 12px;
+    text-align: center;
+  }
+  .overview-item .ov-name { font-size: 0.72rem; color: var(--muted); font-weight: 600; margin-bottom: 4px; }
+  .overview-item .ov-value { font-size: 1.2rem; font-weight: 800; }
+
+  /* ── Responsive ── */
+  @media (max-width: 1100px) { .panel { display: none; } }
+  @media (max-width: 768px) {
+    .hamburger { display: flex; }
+    .sidebar {
+      position: fixed;
+      top: 0; left: 0; bottom: 0;
+      z-index: 999;
+      transform: translateX(-100%);
+      transition: transform 0.25s ease;
+    }
+    .sidebar.open { transform: translateX(0); }
+    .msg.ai .bubble { max-width: 100%; }
+    .page-nav { top: 34px; right: 8px; }
+    .page-nav a { font-size: 0.65rem; padding: 2px 5px; }
+    .overview-grid { grid-template-columns: 1fr; }
+    .role-tabs { flex-wrap: wrap; }
+  }
+</style>
+</head>
+<body>
+
+<div class="demo-banner" role="banner">DEMO — 複数プロジェクト管理＋ロール切替（経営層・エンジニア・デザイナー・外注業者）で翻訳デモを体験</div>
+
+<!-- Page Nav -->
+<nav class="page-nav" aria-label="サイトナビゲーション">
+  <a href="index.html">トップ</a>
+  <a href="demo.html" class="current">デモ</a>
+  <a href="slides.html">スライド</a>
+  <a href="analysis.html">分析</a>
+  <a href="settings.html">設定</a>
+</nav>
+
+<!-- Mobile hamburger -->
+<button class="hamburger" id="hamburgerBtn" aria-label="メニューを開く">☰</button>
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+<!-- ── Sidebar ── -->
+<div class="sidebar" id="sidebar" role="complementary" aria-label="サイドバー">
+  <div class="sidebar-header">
+    <div class="logo">B</div>
+    <div class="name">BK AI Workplace<small>Bridge v2.0</small></div>
+  </div>
+
+  <!-- Project Selector -->
+  <div class="project-section">
+    <div class="project-section-label">プロジェクト</div>
+    <div id="projectList"></div>
+  </div>
+
+  <button class="new-chat" id="newChatBtn">+ 新しいチャット</button>
+  <div class="chat-list" id="chatList"></div>
+
+  <div class="settings-indicator" id="settingsIndicator" style="display:none;">
+    <div class="si-title">⚙️ 設定反映中</div>
+    <div id="settingsDetail"></div>
+    <a href="settings.html">設定を変更 →</a>
+  </div>
+
+  <div class="sidebar-footer" id="sidebarFooter">
+    <div class="avatar" id="userAvatar">KK</div>
+    <div class="user-info">
+      <div id="userName">KK（経営企画）</div>
+      <span class="role-tag" id="userRoleTag">経営層</span>
+    </div>
+  </div>
+</div>
+
+<!-- ── Main Chat ── -->
+<div class="main">
+  <div class="chat-header">
+    <h2 id="chatTitle">bk-pay-match の進捗確認</h2>
+    <div class="role-tabs" id="roleTabs" role="tablist" aria-label="ロール切替">
+      <button class="role-tab active" data-role="management" role="tab" aria-selected="true">💼 経営層</button>
+      <button class="role-tab" data-role="engineer" role="tab" aria-selected="false">💻 エンジニア</button>
+      <button class="role-tab" data-role="designer" role="tab" aria-selected="false">🎨 デザイナー</button>
+      <button class="role-tab" data-role="contractor" role="tab" aria-selected="false">🔧 外注</button>
+    </div>
+  </div>
+
+  <div class="messages" id="messagesContainer"></div>
+
+  <!-- Input -->
+  <div class="input-area">
+    <div class="input-wrap">
+      <input type="text" id="userInput" placeholder="プロジェクトについて質問してください..." />
+      <button class="send-btn" id="sendBtn">➤</button>
+    </div>
+    <div class="input-hint" id="inputHint">Bridge が自動でビジネス言語に変換して回答します</div>
+  </div>
+</div>
+
+<!-- ── Right Panel (Dashboard) ── -->
+<div class="panel" id="rightPanel"></div>
+
+<script>
+  // ══════════════════════════════════════
+  // DATA MODEL
+  // ══════════════════════════════════════
+  const projects = [
+    {
+      id: 'bk-pay-match',
+      name: 'BK Pay Match',
+      description: 'P2P仮想通貨決済マッチング',
+      status: 'active',
+      progress: 78,
+      members: {
+        management: { name: 'KK', label: '経営企画', avatar: 'KK' },
+        engineer: { name: 'YT', label: '開発チーム', avatar: 'YT' },
+        designer: { name: 'MS', label: 'デザインチーム', avatar: 'MS' },
+        contractor: { name: 'TN', label: '外注（フロント実装）', avatar: 'TN' },
+      },
+      metrics: {
+        progress: { value: '78%', status: 'good', detail: '18/23 タスク完了', bar: 78 },
+        sprint: { value: '75%', status: 'good', detail: '残り4日', bar: 75 },
+        cost: { value: '$1,200', status: 'warn', detail: '予算 $2,000 の 60%', bar: 60, restricted: true },
+        deploy: { value: '96%', status: 'good', detail: '直近14日: 12回デプロイ' },
+        dora: {
+          freq: '3.2回/週', lead: '4.2時間', mttr: '2.1時間', failRate: '4.2%'
+        },
+        figma: { completion: '85%', bar: 85, detail: '42/50 コンポーネント', comments: '3件' },
+        blockers: [
+          { label: '要判断', type: 'urgent', title: '決済機能の承認待ち', detail: '2日経過 — 経営判断が必要' },
+          { label: '依存', type: 'waiting', title: '外部API仕様待ち', detail: '5日経過 — パートナー回答待ち' },
+        ]
+      },
+      chatHistory: [
+        { date: '今日', items: ['bk-pay-match の進捗確認', 'ブロッカー詳細'] },
+        { date: '昨日', items: ['決済チームのブロッカー', 'AIコスト分析'] },
+      ],
+    },
+    {
+      id: 'emperor-baccarat',
+      name: 'Emperor Baccarat',
+      description: 'バカラ戦略分析ツール',
+      status: 'active',
+      progress: 62,
+      members: {
+        management: { name: 'KK', label: '経営企画', avatar: 'KK' },
+        engineer: { name: 'SK', label: '開発チーム', avatar: 'SK' },
+        designer: { name: 'AM', label: 'UIデザイン', avatar: 'AM' },
+        contractor: { name: 'HM', label: '外注（バックエンド）', avatar: 'HM' },
+      },
+      metrics: {
+        progress: { value: '62%', status: 'warn', detail: '15/24 タスク完了', bar: 62 },
+        sprint: { value: '58%', status: 'warn', detail: '残り6日', bar: 58 },
+        cost: { value: '$800', status: 'good', detail: '予算 $1,500 の 53%', bar: 53, restricted: true },
+        deploy: { value: '92%', status: 'good', detail: '直近14日: 8回デプロイ' },
+        dora: {
+          freq: '2.1回/週', lead: '6.8時間', mttr: '3.5時間', failRate: '8.3%'
+        },
+        figma: { completion: '70%', bar: 70, detail: '28/40 コンポーネント', comments: '5件' },
+        blockers: [
+          { label: '技術', type: 'urgent', title: 'WebSocket接続安定化', detail: 'リアルタイム配信の遅延問題' },
+        ]
+      },
+      chatHistory: [
+        { date: '今日', items: ['Emperor Baccarat 進捗確認'] },
+        { date: '3月8日', items: ['WebSocket性能改善', 'UI/UXレビュー'] },
+      ],
+    },
+    {
+      id: 'bk-ai-workplace',
+      name: 'BK AI Workplace',
+      description: 'AI活用可視化プラットフォーム',
+      status: 'planning',
+      progress: 35,
+      members: {
+        management: { name: 'KK', label: '経営企画', avatar: 'KK' },
+        engineer: { name: 'RT', label: 'インフラチーム', avatar: 'RT' },
+        designer: { name: 'MS', label: 'デザインチーム', avatar: 'MS' },
+        contractor: null,
+      },
+      metrics: {
+        progress: { value: '35%', status: 'warn', detail: '7/20 タスク完了', bar: 35 },
+        sprint: { value: '40%', status: 'warn', detail: 'P1フェーズ', bar: 40 },
+        cost: { value: '$450', status: 'good', detail: '予算 $3,000 の 15%', bar: 15, restricted: true },
+        deploy: { value: '—', status: 'good', detail: 'まだデプロイなし' },
+        dora: { freq: '—', lead: '—', mttr: '—', failRate: '—' },
+        figma: { completion: '20%', bar: 20, detail: '4/20 コンポーネント', comments: '2件' },
+        blockers: [
+          { label: '依存', type: 'waiting', title: 'サーバー構成決定待ち', detail: '1台 vs 2台構成の判断が必要' },
+          { label: '依存', type: 'waiting', title: 'IdP/SSO方針未決', detail: '会社のIdP未定' },
+        ]
+      },
+      chatHistory: [
+        { date: '今日', items: ['AI Workplace アーキテクチャ確認'] },
+        { date: '3月7日', items: ['Docker Compose構成レビュー'] },
+      ],
+    },
+  ];
+
+  // ── Per-project, per-role messages ──
+  const projectMessages = {
+    'bk-pay-match': {
+      management: [
+        { user: 'bk-pay-matchの現在の進捗を教えて', ai: `<h3>📊 bk-pay-match — プロジェクト進捗</h3>
+<ul>
+<li><strong>全体完了率: </strong><span class="metric">78% (18/23 タスク完了)</span></li>
+<li><strong>今週の完了数: </strong><span class="ok">5件完了 ↑</span>（先週比 +2）</li>
+<li><strong>進行中: </strong>3件</li>
+<li><strong>スプリント進捗: </strong>Sprint 12 — <span class="metric">75%消化</span>（残り4日）</li>
+</ul>
+<h3>🌉 エンジニアからの報告を翻訳</h3>
+<div class="translation-box">
+<div class="from">💻 エンジニアの原文: 「PR #156がマージ待ち、CI red で BK-89 がブロックされてる」</div>
+<div class="arrow">↓ あなた向けに翻訳</div>
+<div class="to">決済機能のコア部分は開発完了済みですが、確認作業（コードレビュー）が承認待ちのまま2日間停止中です。</div>
+</div>
+<h3>⚠️ 注意が必要な項目</h3>
+<ul>
+<li><span class="critical">要判断</span> <strong>決済機能のコード確認が承認待ち</strong> — 2日間停滞中</li>
+<li><span class="warn">依存待ち</span> <strong>外部決済API仕様の確定待ち</strong> — パートナー企業からの回答待ち</li>
+</ul>
+<h3>💰 コスト状況</h3>
+<ul>
+<li>今月のAI利用コスト: <span class="metric">$1,200 / $2,000 予算</span>（60%消化）</li>
+<li>開発リソース: 4名稼働中（計画通り）</li>
+</ul>
+<div class="source">データソース: <span>Issues</span> <span>Pull Requests</span> <span>Sprints</span> <span>Figma</span></div>` },
+      ],
+      engineer: [
+        { user: 'bk-pay-matchの技術的な状況を教えて', ai: `<h3>🔧 bk-pay-match — 技術サマリー</h3>
+<ul>
+<li><strong>Sprint 12:</strong> <span class="metric">18/24 Issue完了 (75%)</span></li>
+<li><strong>ブロッカー:</strong> <span class="critical">BK-89</span> (DB migration依存、PR #156 待ち)、<span class="warn">BK-102</span> (外部API仕様未確定)</li>
+<li><strong>PRレビュー待ち:</strong> #156 (2日), #159 (1日), #163 (本日)</li>
+<li><strong>DORA指標:</strong> デプロイ頻度 <span class="ok">3.2回/週 (↑12%)</span>, MTTR <span class="metric">2.1h</span></li>
+<li><strong>CI/CD:</strong> テストカバレッジ <span class="metric">82%</span></li>
+</ul>
+<h3>🌉 他ロールの状況をエンジニア向けに翻訳</h3>
+<div class="translation-box">
+<div class="from">💼 経営層の発言: 「コスト予算の60%消化、月末超過リスクあり」</div>
+<div class="arrow">↓ 技術アクションに翻訳</div>
+<div class="to">LiteLLM の model routing で定型レビューを claude-haiku に切替。Langfuse でコスト/トークン量をモニタリングして閾値アラート設定。</div>
+</div>
+<div class="source">データソース: <span>Issues</span> <span>Pull Requests</span> <span>CICD</span> <span>Figma</span></div>` },
+      ],
+      designer: [
+        { user: 'LP画面のデザイン進捗を教えて', ai: `<h3>🎨 LP画面 — デザイン状況</h3>
+<ul>
+<li><strong>コンポーネント完成率:</strong> <span class="metric">85% (42/50コンポーネント)</span></li>
+<li><strong>Figma未解決コメント:</strong> <span class="warn">3件</span></li>
+<li><strong>エンジニアハンドオフ状況:</strong> <span class="warn">5コンポーネント実装待ち</span></li>
+</ul>
+<h3>🌉 他ロールの状況をデザイナー向けに翻訳</h3>
+<div class="translation-box">
+<div class="from">💻 エンジニアの発言: 「Design Token が JSON化されてないから CSS変数を手動定義してる」</div>
+<div class="arrow">↓ デザインアクションに翻訳</div>
+<div class="to">Figma のデザイントークン（色、余白、フォントサイズ）をJSON形式でエクスポートしてください。</div>
+</div>
+<div class="source">データソース: <span>Figma Components</span> <span>Figma Comments</span> <span>Issues</span></div>` },
+      ],
+      contractor: [
+        { user: 'アサインされたタスクの状況を教えて', ai: `<h3>🔧 担当タスク — フロント実装</h3>
+<ul>
+<li><strong>アサイン済みタスク:</strong> <span class="metric">5件</span></li>
+<li><strong>完了:</strong> <span class="ok">3件</span></li>
+<li><strong>進行中:</strong> 1件 — LP決済フォームUI実装</li>
+<li><strong>未着手:</strong> 1件 — エラー画面コンポーネント</li>
+</ul>
+<h3>📋 今週の作業内容</h3>
+<div class="translation-box">
+<div class="from">💻 エンジニアからの指示: 「PaymentForm コンポーネント、Figma の Design Spec #42 に準拠して実装。バリデーションは shared/validators.ts を使う」</div>
+<div class="arrow">↓ 作業タスクに翻訳</div>
+<div class="to">決済フォームUIの実装。Figma仕様書 #42 のデザインに従い、入力バリデーションは既存の共通モジュールを使用してください。</div>
+</div>
+<h3>⚠️ 注意事項</h3>
+<ul>
+<li><span class="warn">期限</span> LP決済フォーム — 3月14日まで</li>
+<li>コードレビューは YT（開発チーム）が担当</li>
+</ul>
+<div class="restricted-notice">🔒 外注アカウントのため、コスト情報・内部KPI・経営判断事項は非表示です</div>
+<div class="source">データソース: <span>Issues</span> <span>Figma</span></div>` },
+      ],
+    },
+    'emperor-baccarat': {
+      management: [
+        { user: 'Emperor Baccaratの進捗を教えて', ai: `<h3>📊 Emperor Baccarat — プロジェクト進捗</h3>
+<ul>
+<li><strong>全体完了率: </strong><span class="metric">62% (15/24 タスク完了)</span></li>
+<li><strong>進行中: </strong>5件</li>
+<li><strong>リスク: </strong><span class="warn">WebSocket接続安定化が未解決</span></li>
+</ul>
+<h3>🌉 エンジニアからの報告を翻訳</h3>
+<div class="translation-box">
+<div class="from">💻 エンジニアの原文: 「WSコネクションのkeep-alive間隔を調整中。reconnect strategyをexponential backoffに変更したが、同時接続500超でメモリリーク発生」</div>
+<div class="arrow">↓ あなた向けに翻訳</div>
+<div class="to">リアルタイムデータ配信の安定性に課題があります。同時利用者が500人を超えると動作が不安定になる問題を修正中で、解消には1〜2週間の見込みです。</div>
+</div>
+<h3>💰 コスト状況</h3>
+<ul>
+<li>今月のAI利用コスト: <span class="ok">$800 / $1,500 予算</span>（53%消化）</li>
+<li>外注費（バックエンド）: <span class="metric">$2,000/月</span></li>
+</ul>
+<div class="source">データソース: <span>Issues</span> <span>Sprints</span> <span>Deployments</span></div>` },
+      ],
+      engineer: [
+        { user: 'Emperor Baccaratの技術状況を教えて', ai: `<h3>🔧 Emperor Baccarat — 技術サマリー</h3>
+<ul>
+<li><strong>Sprint 8:</strong> <span class="metric">15/24 Issue完了 (62%)</span></li>
+<li><strong>ブロッカー:</strong> <span class="critical">EB-67</span> WebSocket同時接続500超でメモリリーク</li>
+<li><strong>CI/CD:</strong> テストカバレッジ <span class="warn">71%</span></li>
+<li><strong>DORA:</strong> デプロイ頻度 <span class="metric">2.1回/週</span>, MTTR <span class="warn">3.5h</span></li>
+</ul>
+<h3>🌉 経営層の要望を翻訳</h3>
+<div class="translation-box">
+<div class="from">💼 経営の発言: 「リアルタイム性が商品価値の核。安定稼働を最優先にしてほしい」</div>
+<div class="arrow">↓ 技術タスクに翻訳</div>
+<div class="to">WebSocket の connection pooling を見直し、Redis Pub/Sub でスケールアウト構成に移行。負荷テストで同時接続1000をターゲットに。</div>
+</div>
+<div class="source">データソース: <span>Issues</span> <span>GitHub Actions</span> <span>Monitoring</span></div>` },
+      ],
+      designer: [
+        { user: 'Emperor Baccaratのデザイン状況を教えて', ai: `<h3>🎨 Emperor Baccarat — デザイン状況</h3>
+<ul>
+<li><strong>コンポーネント完成率:</strong> <span class="metric">70% (28/40)</span></li>
+<li><strong>未解決コメント:</strong> <span class="warn">5件</span></li>
+<li><strong>優先対応:</strong> リアルタイムダッシュボードのレイアウト最適化</li>
+</ul>
+<h3>🌉 エンジニアからの要望を翻訳</h3>
+<div class="translation-box">
+<div class="from">💻 エンジニアの原文: 「WebSocketのレイテンシ50ms以内が要件。アニメーションのfps落ちるからCSS transitionは軽量に」</div>
+<div class="arrow">↓ デザインタスクに翻訳</div>
+<div class="to">リアルタイム表示の速度要件が厳しいため、カードの更新アニメーションはシンプルなフェード（opacity）のみに。複雑なトランジションは避けてください。</div>
+</div>
+<div class="source">データソース: <span>Figma</span> <span>Issues</span></div>` },
+      ],
+      contractor: [
+        { user: 'アサインされたタスクを教えて', ai: `<h3>🔧 担当タスク — バックエンド実装</h3>
+<ul>
+<li><strong>アサイン済みタスク:</strong> <span class="metric">4件</span></li>
+<li><strong>完了:</strong> <span class="ok">2件</span></li>
+<li><strong>進行中:</strong> 1件 — 戦略分析APIエンドポイント実装</li>
+<li><strong>未着手:</strong> 1件 — バッチ集計処理</li>
+</ul>
+<h3>📋 技術仕様</h3>
+<ul>
+<li>API仕様書: OpenAPI spec v3 を参照</li>
+<li>テスト: Jest + Supertest でカバレッジ80%以上</li>
+<li>コードレビュー: SK（開発チーム）が担当</li>
+</ul>
+<div class="restricted-notice">🔒 外注アカウントのため、コスト情報・内部KPI・経営判断事項は非表示です</div>
+<div class="source">データソース: <span>Issues</span> <span>API Docs</span></div>` },
+      ],
+    },
+    'bk-ai-workplace': {
+      management: [
+        { user: 'AI Workplaceの進捗を教えて', ai: `<h3>📊 BK AI Workplace — プロジェクト進捗</h3>
+<ul>
+<li><strong>全体完了率: </strong><span class="warn">35% (7/20 タスク完了)</span></li>
+<li><strong>フェーズ:</strong> P1 AI基盤構築中</li>
+<li><strong>進行中: </strong>3件（Docker Compose構成、LiteLLM設定、Grafanaダッシュボード）</li>
+</ul>
+<h3>⚠️ 経営判断が必要な項目</h3>
+<ul>
+<li><span class="critical">要判断</span> <strong>サーバー構成</strong> — 1台構成（$150/月）vs 2台構成（$250/月）の決定が必要</li>
+<li><span class="warn">未決定</span> <strong>会社IdP/SSO</strong> — 認証基盤の方針が未定のため、ユーザー管理設計が進められない</li>
+</ul>
+<h3>💰 コスト状況</h3>
+<ul>
+<li>今月のインフラ費: <span class="ok">$450 / $3,000 予算</span>（15%消化）</li>
+<li>推奨スペック: 8-16 CPU / 32-64GB RAM / 200GB SSD</li>
+</ul>
+<div class="source">データソース: <span>Issues</span> <span>Docker Compose</span> <span>Infra</span></div>` },
+      ],
+      engineer: [
+        { user: 'AI Workplaceの技術状況を教えて', ai: `<h3>🔧 BK AI Workplace — 技術サマリー</h3>
+<ul>
+<li><strong>コンテナ構成:</strong> <span class="metric">13サービス定義済み</span>（docker-compose.yml）</li>
+<li><strong>完了:</strong> Open WebUI, LiteLLM, Langfuse 基本設定</li>
+<li><strong>進行中:</strong> Grafanaダッシュボード, DevLake連携</li>
+<li><strong>未着手:</strong> Telegram通知, セーフティフィルター本番設定</li>
+</ul>
+<h3>🌉 経営の方針を翻訳</h3>
+<div class="translation-box">
+<div class="from">💼 経営の発言: 「全チームのAI利用状況と開発進捗を1つのダッシュボードで見たい」</div>
+<div class="arrow">↓ 技術タスクに翻訳</div>
+<div class="to">Grafana にL1経営ダッシュボードを構築。データソース: ClickHouse(Langfuse) + PostgreSQL(LiteLLM) + MySQL(DevLake)。DORA指標 + AI使用量 + コスト相関パネル。</div>
+</div>
+<div class="source">データソース: <span>Docker Compose</span> <span>Grafana</span> <span>GitHub</span></div>` },
+      ],
+      designer: [
+        { user: 'AI Workplaceのデザイン状況を教えて', ai: `<h3>🎨 BK AI Workplace — デザイン状況</h3>
+<ul>
+<li><strong>コンポーネント完成率:</strong> <span class="warn">20% (4/20)</span></li>
+<li><strong>優先:</strong> Grafanaダッシュボードのレイアウト設計</li>
+<li><strong>未着手:</strong> ロール別UIテーマ、通知デザイン</li>
+</ul>
+<p>このプロジェクトはインフラ中心のため、デザインタスクはP2フェーズ（W2-3）から本格化予定です。</p>
+<div class="source">データソース: <span>Figma</span> <span>Issues</span></div>` },
+      ],
+      contractor: null,
+    },
+  };
+
+  // ── Per-role response dictionaries (for dynamic input) ──
+  const roleResponses = {
+    management: {
+      'default': `<h3>📊 回答</h3><p>プロジェクトデータを分析中です。実環境では DevLake のデータと LLM を使って回答します。</p><div class="source">デモでは定型応答を表示</div>`,
+      'コスト': `<h3>💰 コスト分析</h3><ul><li>対象プロジェクトのAI利用コストを集計中...</li></ul><div class="source">データソース: <span>LiteLLM</span> <span>Langfuse</span></div>`,
+      'リリース': `<h3>📅 リリース予定</h3><ul><li>対象プロジェクトのマイルストーンを確認中...</li></ul><div class="source">データソース: <span>Issues</span> <span>Sprints</span></div>`,
+    },
+    engineer: {
+      'default': `<h3>🔧 回答</h3><p>技術データを参照中です。実環境では DevLake + GitHub データを使って回答します。</p><div class="source">デモでは定型応答を表示</div>`,
+      'ブロッカー': `<h3>🚧 ブロッカー詳細</h3><p>対象プロジェクトのブロッカーを分析中...</p><div class="source">データソース: <span>Issues</span> <span>PRs</span></div>`,
+    },
+    designer: {
+      'default': `<h3>🎨 回答</h3><p>Figmaデータを参照中です。実環境では Figma API + DevLake データを使って回答します。</p><div class="source">デモでは定型応答を表示</div>`,
+    },
+    contractor: {
+      'default': `<h3>🔧 回答</h3><p>担当タスクのデータを参照中です。</p><div class="restricted-notice">🔒 外注アカウントのため閲覧範囲が制限されています</div><div class="source">デモでは定型応答を表示</div>`,
+    },
+  };
+
+  // ══════════════════════════════════════
+  // STATE
+  // ══════════════════════════════════════
+  let currentProjectId = 'bk-pay-match';
+  let currentRole = 'management';
+
+  function currentProject() {
+    return projects.find(p => p.id === currentProjectId);
+  }
+
+  // ══════════════════════════════════════
+  // RENDER: Project List
+  // ══════════════════════════════════════
+  function renderProjectList() {
+    const el = document.getElementById('projectList');
+    el.innerHTML = projects.map(p => `
+      <div class="project-item ${p.id === currentProjectId ? 'active' : ''}" data-id="${p.id}">
+        <div class="project-dot ${p.status}"></div>
+        <div class="project-info">
+          <div class="project-name">${p.name}</div>
+          <div class="project-desc">${p.description}</div>
+        </div>
+        <div class="project-progress">${p.progress}%</div>
+      </div>
+    `).join('');
+    el.querySelectorAll('.project-item').forEach(item => {
+      item.addEventListener('click', () => switchProject(item.dataset.id));
+    });
+  }
+
+  // ══════════════════════════════════════
+  // RENDER: Chat List
+  // ══════════════════════════════════════
+  function renderChatList() {
+    const el = document.getElementById('chatList');
+    const proj = currentProject();
+    let html = '';
+    proj.chatHistory.forEach(group => {
+      html += `<div class="chat-date">${group.date}</div>`;
+      group.items.forEach((item, i) => {
+        html += `<div class="chat-item ${i === 0 && group === proj.chatHistory[0] ? 'active' : ''}">${item}</div>`;
+      });
+    });
+    el.innerHTML = html;
+  }
+
+  // ══════════════════════════════════════
+  // RENDER: Messages
+  // ══════════════════════════════════════
+  function renderMessages() {
+    const container = document.getElementById('messagesContainer');
+    const proj = currentProject();
+    const msgs = projectMessages[currentProjectId];
+
+    // Check if contractor role is available
+    if (currentRole === 'contractor' && !proj.members.contractor) {
+      container.innerHTML = `<div class="msg ai" style="margin-top:40px;">
+        <div class="ai-avatar">🤖</div>
+        <div class="bubble"><h3>ℹ️ 外注業者未アサイン</h3><p>このプロジェクトには外注業者がアサインされていません。</p></div>
+      </div>`;
+      return;
+    }
+
+    const roleMsgs = msgs ? msgs[currentRole] : null;
+    if (!roleMsgs || roleMsgs.length === 0) {
+      container.innerHTML = `<div class="msg ai" style="margin-top:40px;">
+        <div class="ai-avatar">🤖</div>
+        <div class="bubble"><h3>📊 ${proj.name}</h3><p>このプロジェクトについて質問してください。</p></div>
+      </div>`;
+      return;
+    }
+
+    // Management cross-project overview
+    let overviewHtml = '';
+    if (currentRole === 'management') {
+      overviewHtml = `<div style="max-width:800px;width:100%;margin:0 auto;">
+        <div class="overview-banner">
+          <h4>📊 全プロジェクト概要</h4>
+          <div class="overview-grid">
+            ${projects.map(p => `<div class="overview-item" style="cursor:pointer;" onclick="switchProject('${p.id}')">
+              <div class="ov-name">${p.name}</div>
+              <div class="ov-value" style="color:${p.progress >= 70 ? 'var(--green)' : 'var(--orange)'};">${p.progress}%</div>
+            </div>`).join('')}
+          </div>
+        </div>
+      </div>`;
+    }
+
+    let html = overviewHtml;
+    roleMsgs.forEach(m => {
+      html += `<div class="msg user"><div class="bubble">${escapeHtml(m.user)}</div></div>`;
+      html += `<div class="msg ai"><div class="ai-avatar">🤖</div><div class="bubble">${m.ai}</div></div>`;
+    });
+    container.innerHTML = html;
+    container.scrollTop = container.scrollHeight;
+  }
+
+  // ══════════════════════════════════════
+  // RENDER: Right Panel
+  // ══════════════════════════════════════
+  function renderPanel() {
+    const panel = document.getElementById('rightPanel');
+    const proj = currentProject();
+    const m = proj.metrics;
+    const isContractor = currentRole === 'contractor';
+
+    let html = `<h3>📊 ${proj.name}</h3>`;
+
+    // Progress
+    html += `<div class="panel-card">
+      <div class="label">全体進捗</div>
+      <div class="value ${m.progress.status}">${m.progress.value}</div>
+      <div class="progress-bar"><div class="fill" style="width:${m.progress.bar}%; background: var(--green);"></div></div>
+      <div class="sub">${m.progress.detail}</div>
+    </div>`;
+
+    // Sprint
+    html += `<div class="panel-card">
+      <div class="label">Sprint 消化率</div>
+      <div class="value ${m.sprint.status}">${m.sprint.value}</div>
+      <div class="progress-bar"><div class="fill" style="width:${m.sprint.bar}%; background: var(--accent);"></div></div>
+      <div class="sub">${m.sprint.detail}</div>
+    </div>`;
+
+    // Cost (restricted for contractor)
+    if (!isContractor) {
+      html += `<div class="panel-card">
+        <div class="label">AI利用コスト（今月）</div>
+        <div class="value ${m.cost.status}">${m.cost.value}</div>
+        <div class="progress-bar"><div class="fill" style="width:${m.cost.bar}%; background: var(--orange);"></div></div>
+        <div class="sub">${m.cost.detail}</div>
+      </div>`;
+    }
+
+    // Deploy
+    html += `<div class="panel-card">
+      <div class="label">デプロイ成功率</div>
+      <div class="value ${m.deploy.status}">${m.deploy.value}</div>
+      <div class="sub">${m.deploy.detail}</div>
+    </div>`;
+
+    // Blockers
+    if (m.blockers.length > 0) {
+      html += `<h3 style="margin-top: 20px;">🚧 ブロッカー</h3>`;
+      html += `<div class="panel-card" style="padding: 0 14px;">`;
+      m.blockers.forEach(b => {
+        html += `<div class="blocker-item">
+          <div class="title"><span class="badge ${b.type}">${b.label}</span> ${b.title}</div>
+          <div class="detail">${b.detail}</div>
+        </div>`;
+      });
+      html += `</div>`;
+    }
+
+    // DORA (not for contractor)
+    if (!isContractor) {
+      html += `<h3 style="margin-top: 20px;">📈 DORA指標</h3>`;
+      html += `<div class="panel-card">
+        <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+          <div><div class="label">デプロイ頻度</div><div style="font-weight:700; color:var(--green);">${m.dora.freq}</div></div>
+          <div><div class="label">リードタイム</div><div style="font-weight:700; color:var(--green);">${m.dora.lead}</div></div>
+        </div>
+        <div style="display: flex; justify-content: space-between;">
+          <div><div class="label">復旧時間</div><div style="font-weight:700; color:var(--orange);">${m.dora.mttr}</div></div>
+          <div><div class="label">失敗率</div><div style="font-weight:700; color:var(--green);">${m.dora.failRate}</div></div>
+        </div>
+      </div>`;
+    }
+
+    // Figma (for designer)
+    if (currentRole === 'designer') {
+      html += `<h3 style="margin-top: 20px;">🎨 Figmaステータス</h3>`;
+      html += `<div class="panel-card">
+        <div class="label">コンポーネント完成率</div>
+        <div class="value good">${m.figma.completion}</div>
+        <div class="progress-bar"><div class="fill" style="width:${m.figma.bar}%; background: var(--green);"></div></div>
+        <div class="sub">${m.figma.detail}</div>
+      </div>`;
+      html += `<div class="panel-card">
+        <div class="label">未解決コメント</div>
+        <div class="value warn">${m.figma.comments}</div>
+      </div>`;
+    }
+
+    // Contractor restricted notice
+    if (isContractor) {
+      html += `<div style="margin-top:20px;padding:12px;background:rgba(6,182,212,0.06);border:1px solid rgba(6,182,212,0.15);border-radius:8px;font-size:0.75rem;color:var(--contractor);">
+        🔒 外注アカウント<br>コスト・KPI・DORA指標は非表示
+      </div>`;
+    }
+
+    // Team members
+    html += `<h3 style="margin-top: 20px;">👥 チームメンバー</h3>`;
+    html += `<div class="panel-card" style="padding:10px 14px;">`;
+    for (const [role, member] of Object.entries(proj.members)) {
+      if (!member) continue;
+      const roleLabels = { management: '💼', engineer: '💻', designer: '🎨', contractor: '🔧' };
+      html += `<div style="display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--border);font-size:0.82rem;">
+        <span>${roleLabels[role]}</span>
+        <span style="font-weight:600;color:var(--text);">${member.name}</span>
+        <span style="color:var(--muted);font-size:0.75rem;">${member.label}</span>
+      </div>`;
+    }
+    html += `</div>`;
+
+    panel.innerHTML = html;
+  }
+
+  // ══════════════════════════════════════
+  // SWITCH PROJECT
+  // ══════════════════════════════════════
+  function switchProject(projectId) {
+    currentProjectId = projectId;
+    const proj = currentProject();
+
+    // Update role tab visibility (hide contractor if not assigned)
+    const contractorTab = document.querySelector('.role-tab[data-role="contractor"]');
+    if (contractorTab) {
+      contractorTab.style.display = proj.members.contractor ? '' : 'none';
+      if (currentRole === 'contractor' && !proj.members.contractor) {
+        currentRole = 'management';
+        updateRoleTabUI();
+      }
+    }
+
+    renderProjectList();
+    renderChatList();
+    renderMessages();
+    renderPanel();
+    updateUIForRole();
+    updateChatTitle();
+  }
+
+  // ══════════════════════════════════════
+  // SWITCH ROLE
+  // ══════════════════════════════════════
+  function switchRole(role) {
+    if (role === currentRole) return;
+    const proj = currentProject();
+    if (role === 'contractor' && !proj.members.contractor) return;
+    currentRole = role;
+    updateRoleTabUI();
+    renderMessages();
+    renderPanel();
+    updateUIForRole();
+    updateChatTitle();
+  }
+
+  function updateRoleTabUI() {
+    document.querySelectorAll('.role-tab').forEach(t => {
+      t.classList.toggle('active', t.dataset.role === currentRole);
+      t.setAttribute('aria-selected', t.dataset.role === currentRole ? 'true' : 'false');
+    });
+  }
+
+  function updateUIForRole() {
+    const proj = currentProject();
+    const member = proj.members[currentRole];
+    const avatar = document.getElementById('userAvatar');
+    const userName = document.getElementById('userName');
+    const roleTag = document.getElementById('userRoleTag');
+    const inputHint = document.getElementById('inputHint');
+
+    const roleLabels = { management: '経営層', engineer: 'エンジニア', designer: 'デザイナー', contractor: '外注業者' };
+    const hints = {
+      management: 'Bridge が自動でビジネス言語に変換して回答します',
+      engineer: 'Bridge がプロジェクトデータを参照して技術詳細を含めて回答します',
+      designer: 'Bridge がFigmaデータを参照してデザイン観点で回答します',
+      contractor: 'Bridge が担当タスクに関連する情報を回答します（閲覧制限あり）',
+    };
+
+    if (member) {
+      avatar.textContent = member.avatar;
+      avatar.className = currentRole === 'contractor' ? 'avatar contractor-avatar' : 'avatar';
+      userName.textContent = `${member.name}（${member.label}）`;
+    }
+    roleTag.textContent = roleLabels[currentRole];
+    roleTag.className = currentRole === 'contractor' ? 'role-tag contractor-tag' : 'role-tag';
+    inputHint.textContent = hints[currentRole];
+  }
+
+  function updateChatTitle() {
+    const proj = currentProject();
+    const titleMap = {
+      management: `${proj.name} の進捗確認`,
+      engineer: `${proj.name} 技術状況`,
+      designer: `${proj.name} デザイン進捗`,
+      contractor: `${proj.name} 担当タスク`,
+    };
+    document.getElementById('chatTitle').textContent = titleMap[currentRole];
+  }
+
+  // ══════════════════════════════════════
+  // MESSAGING
+  // ══════════════════════════════════════
+  function escapeHtml(str) {
+    const div = document.createElement('div');
+    div.textContent = str;
+    return div.innerHTML;
+  }
+
+  function addMessage(text, isUser) {
+    const container = document.getElementById('messagesContainer');
+    const msg = document.createElement('div');
+    msg.className = `msg ${isUser ? 'user' : 'ai'}`;
+    if (isUser) {
+      msg.innerHTML = `<div class="bubble">${escapeHtml(text)}</div>`;
+    } else {
+      msg.innerHTML = `<div class="ai-avatar">🤖</div><div class="bubble">${text}</div>`;
+    }
+    container.appendChild(msg);
+    container.scrollTop = container.scrollHeight;
+  }
+
+  function addTyping() {
+    const container = document.getElementById('messagesContainer');
+    const msg = document.createElement('div');
+    msg.className = 'msg ai';
+    msg.id = 'typing';
+    msg.innerHTML = `<div class="ai-avatar">🤖</div><div class="bubble"><div class="typing"><span></span><span></span><span></span></div></div>`;
+    container.appendChild(msg);
+    container.scrollTop = container.scrollHeight;
+  }
+
+  function removeTyping() {
+    const el = document.getElementById('typing');
+    if (el) el.remove();
+  }
+
+  function getResponse(text) {
+    const lower = text.toLowerCase();
+    const responses = roleResponses[currentRole];
+    for (const [key, val] of Object.entries(responses)) {
+      if (key !== 'default' && lower.includes(key.toLowerCase())) return val;
+    }
+    return responses['default'];
+  }
+
+  function send() {
+    const text = document.getElementById('userInput').value.trim();
+    if (!text) return;
+    addMessage(text, true);
+    document.getElementById('userInput').value = '';
+    addTyping();
+    setTimeout(() => {
+      removeTyping();
+      addMessage(getResponse(text), false);
+    }, 1200 + Math.random() * 800);
+  }
+
+  // ══════════════════════════════════════
+  // EVENT LISTENERS
+  // ══════════════════════════════════════
+  document.getElementById('sendBtn').addEventListener('click', send);
+  document.getElementById('userInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') send(); });
+
+  document.getElementById('roleTabs').addEventListener('click', (e) => {
+    const tab = e.target.closest('.role-tab');
+    if (tab) switchRole(tab.dataset.role);
+  });
+
+  // Mobile hamburger
+  const hamburger = document.getElementById('hamburgerBtn');
+  const sidebar = document.getElementById('sidebar');
+  const overlay = document.getElementById('sidebarOverlay');
+
+  hamburger.addEventListener('click', () => {
+    const isOpen = sidebar.classList.toggle('open');
+    overlay.classList.toggle('show', isOpen);
+    hamburger.textContent = isOpen ? '✕' : '☰';
+  });
+  overlay.addEventListener('click', () => {
+    sidebar.classList.remove('open');
+    overlay.classList.remove('show');
+    hamburger.textContent = '☰';
+  });
+
+  // ══════════════════════════════════════
+  // INIT
+  // ══════════════════════════════════════
+  renderProjectList();
+  renderChatList();
+  renderMessages();
+  renderPanel();
+  updateUIForRole();
+  updateChatTitle();
+
+  // Hide contractor tab if not available on current project
+  const proj = currentProject();
+  const contractorTab = document.querySelector('.role-tab[data-role="contractor"]');
+  if (contractorTab && !proj.members.contractor) {
+    contractorTab.style.display = 'none';
+  }
+</script>
+
+</body>
+</html>

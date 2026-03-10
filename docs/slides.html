@@ -1,0 +1,1023 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BK AI Workplace — Bridge</title>
+<style>
+  :root {
+    --bg: #f8fafc;
+    --surface: #f1f5f9;
+    --card: #ffffff;
+    --accent: #2563eb;
+    --accent2: #f59e0b;
+    --accent3: #2563eb;
+    --text: #0f172a;
+    --muted: #64748b;
+    --green: #8b5cf6;
+    --orange: #f59e0b;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Segoe UI', 'Hiragino Sans', 'Noto Sans JP', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    overflow: hidden;
+    height: 100vh;
+  }
+
+  /* ── Slide Container ── */
+  .deck { position: relative; width: 100vw; height: 100vh; }
+
+  .slide {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 60px 80px 80px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.5s ease;
+    overflow-y: auto;
+  }
+  .slide.active {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  /* ── Typography ── */
+  h1 {
+    font-size: 3.2rem;
+    font-weight: 800;
+    line-height: 1.2;
+    margin-bottom: 16px;
+    color: var(--text);
+    letter-spacing: -0.02em;
+  }
+  h2 {
+    font-size: 2.4rem;
+    font-weight: 700;
+    margin-bottom: 32px;
+    color: var(--text);
+  }
+  h3 {
+    font-size: 1.4rem;
+    font-weight: 600;
+    color: var(--accent3);
+    margin-bottom: 12px;
+  }
+  .subtitle {
+    font-size: 1.3rem;
+    color: var(--muted);
+    margin-bottom: 40px;
+    text-align: center;
+    max-width: 700px;
+  }
+  p { font-size: 1.1rem; line-height: 1.7; color: var(--muted); }
+
+  /* ── Cards Grid ── */
+  .cards {
+    display: grid;
+    gap: 24px;
+    width: 100%;
+    max-width: 1100px;
+  }
+  .cards-2 { grid-template-columns: 1fr 1fr; }
+  .cards-3 { grid-template-columns: 1fr 1fr 1fr; }
+
+  .card {
+    background: var(--card);
+    border: 1px solid rgba(37,99,235,0.08);
+    border-radius: 8px;
+    padding: 28px 24px;
+    transition: transform 0.2s;
+  }
+  .card:hover { transform: translateY(-2px); }
+  .card .icon {
+    font-size: 2.2rem;
+    margin-bottom: 12px;
+    display: block;
+  }
+  .card p { font-size: 0.95rem; }
+
+  /* ── Problem slide ── */
+  .vs-row {
+    display: flex;
+    align-items: center;
+    gap: 40px;
+    width: 100%;
+    max-width: 1000px;
+  }
+  .vs-box {
+    flex: 1;
+    background: var(--card);
+    border-radius: 8px;
+    padding: 32px;
+    text-align: center;
+  }
+  .vs-box.mgmt { border: 2px solid var(--accent2); }
+  .vs-box.eng  { border: 2px solid var(--accent3); }
+  .vs-box.des  { border: 2px solid var(--green); }
+  .vs-arrow {
+    font-size: 2rem;
+    color: var(--muted);
+    flex-shrink: 0;
+  }
+  .speech {
+    background: var(--surface);
+    border-radius: 12px;
+    padding: 16px;
+    margin-top: 16px;
+    font-size: 0.95rem;
+    color: var(--text);
+    text-align: left;
+    position: relative;
+  }
+  .speech::before {
+    content: '\201C';
+    font-size: 2rem;
+    color: var(--accent);
+    position: absolute;
+    top: 4px; left: 10px;
+    opacity: 0.5;
+  }
+  .speech span { display: block; padding-left: 20px; }
+
+  /* ── Flow diagram ── */
+  .flow {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+    justify-content: center;
+    max-width: 1100px;
+  }
+  .flow-box {
+    background: var(--card);
+    border: 1px solid rgba(37,99,235,0.12);
+    border-radius: 12px;
+    padding: 18px 22px;
+    text-align: center;
+    min-width: 140px;
+  }
+  .flow-box.highlight {
+    border-color: var(--accent);
+    background: rgba(37,99,235,0.06);
+    box-shadow: 0 0 24px rgba(37,99,235,0.08);
+  }
+  .flow-box .label { font-size: 0.8rem; color: var(--muted); margin-top: 4px; }
+  .flow-arrow { font-size: 1.4rem; color: var(--accent); }
+
+  /* ── Example conversation ── */
+  .convo {
+    width: 100%;
+    max-width: 900px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+  .convo-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+  }
+  .convo-row-3 {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 20px;
+  }
+  .convo-item {
+    background: var(--card);
+    border-radius: 8px;
+    padding: 20px;
+    border-left: 4px solid;
+  }
+  .convo-item.mgmt { border-left-color: var(--accent2); }
+  .convo-item.eng  { border-left-color: var(--accent3); }
+  .convo-item.des  { border-left-color: var(--green); }
+  .convo-item .role {
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-bottom: 8px;
+  }
+  .convo-item.mgmt .role { color: var(--accent2); }
+  .convo-item.eng  .role { color: var(--accent3); }
+  .convo-item.des  .role { color: var(--green); }
+  .convo-item .q {
+    font-weight: 600;
+    color: var(--text);
+    font-size: 1rem;
+    margin-bottom: 10px;
+  }
+  .convo-item .a {
+    font-size: 0.9rem;
+    color: var(--muted);
+    line-height: 1.6;
+  }
+  .convo-item .a strong { color: var(--text); font-weight: 600; }
+
+  /* ── Needs slide ── */
+  .needs-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 32px;
+    width: 100%;
+    max-width: 1000px;
+  }
+  .needs-grid-3 {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 32px;
+    width: 100%;
+    max-width: 1200px;
+  }
+  .needs-col { display: flex; flex-direction: column; gap: 12px; }
+  .needs-col h3 { font-size: 1.1rem; margin-bottom: 4px; }
+  .need-item {
+    background: var(--card);
+    border-radius: 10px;
+    padding: 14px 18px;
+    font-size: 0.92rem;
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .need-item .dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+  .need-item .dot.pink { background: var(--accent2); }
+  .need-item .dot.cyan { background: var(--accent3); }
+  .need-item .dot.green { background: var(--green); }
+
+  /* ── Architecture slide ── */
+  .arch {
+    width: 100%;
+    max-width: 1000px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    align-items: center;
+  }
+  .arch-row {
+    display: flex;
+    gap: 16px;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+  .arch-box {
+    background: var(--card);
+    border-radius: 10px;
+    padding: 12px 20px;
+    text-align: center;
+    font-size: 0.9rem;
+    border: 1px solid rgba(0,0,0,0.08);
+    min-width: 120px;
+  }
+  .arch-box.core {
+    border-color: var(--accent);
+    background: rgba(37,99,235,0.06);
+  }
+  .arch-box small { display: block; font-size: 0.7rem; color: var(--muted); margin-top: 2px; }
+  .arch-line {
+    color: var(--muted);
+    font-size: 1.2rem;
+  }
+
+  /* ── Benefits ── */
+  .benefit-list {
+    list-style: none;
+    max-width: 800px;
+    width: 100%;
+  }
+  .benefit-list li {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+    padding: 18px 0;
+    border-bottom: 1px solid rgba(0,0,0,0.06);
+    font-size: 1.05rem;
+  }
+  .benefit-list li:last-child { border-bottom: none; }
+  .benefit-list .num {
+    background: var(--accent);
+    color: white;
+    font-weight: 800;
+    font-size: 0.85rem;
+    width: 32px; height: 32px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .benefit-list .text strong { color: var(--text); }
+  .benefit-list .text { color: var(--muted); line-height: 1.6; }
+
+  /* ── Navigation ── */
+  .nav {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    z-index: 100;
+  }
+  .nav button {
+    background: var(--card);
+    border: 1px solid rgba(37,99,235,0.12);
+    color: var(--text);
+    width: 44px; height: 44px;
+    border-radius: 50%;
+    cursor: pointer;
+    font-size: 1.2rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.2s, border-color 0.2s;
+  }
+  .nav button:hover {
+    background: var(--accent);
+    border-color: var(--accent);
+  }
+  .dots {
+    display: flex;
+    gap: 6px;
+  }
+  .dots span {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: rgba(0,0,0,0.08);
+    transition: background 0.3s;
+  }
+  .dots span.active { background: var(--accent); }
+  .dots span { cursor: pointer; }
+  .dots span:hover { background: rgba(0,0,0,0.15); }
+
+  /* ── Code ── */
+  code {
+    background: rgba(37,99,235,0.06);
+    color: var(--accent3);
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-size: 0.9em;
+  }
+
+  /* ── Tag ── */
+  .tag {
+    display: inline-block;
+    background: rgba(37,99,235,0.06);
+    color: var(--accent);
+    font-size: 0.75rem;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 6px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-bottom: 12px;
+  }
+
+  /* ── Triangle Layout (Slide 1) ── */
+  .triangle-container {
+    position: relative;
+    width: 480px;
+    height: 420px;
+    margin-top: 16px;
+  }
+  .triangle-center {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 10;
+  }
+  .triangle-vertex {
+    position: absolute;
+    z-index: 10;
+  }
+  .triangle-vertex.top {
+    top: 0;
+    left: 50%;
+    transform: translateX(-50%);
+  }
+  .triangle-vertex.bottom-left {
+    bottom: 0;
+    left: 0;
+  }
+  .triangle-vertex.bottom-right {
+    bottom: 0;
+    right: 0;
+  }
+  /* SVG arrows layer */
+  .triangle-svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 1;
+  }
+
+  /* ── Architecture Triangle (Slide 4) ── */
+  .arch-triangle {
+    position: relative;
+    width: 500px;
+    height: 200px;
+    margin-bottom: 8px;
+  }
+  .arch-triangle .arch-box {
+    position: absolute;
+  }
+  .arch-triangle .arch-box.a-top {
+    top: 0;
+    left: 50%;
+    transform: translateX(-50%);
+  }
+  .arch-triangle .arch-box.a-left {
+    bottom: 0;
+    left: 0;
+  }
+  .arch-triangle .arch-box.a-right {
+    bottom: 0;
+    right: 0;
+  }
+  .arch-triangle-svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 0;
+  }
+
+  /* ── Summary Triangle (Slide 9) ── */
+  .summary-layout {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
+    max-width: 700px;
+    width: 100%;
+  }
+  .summary-triangle {
+    position: relative;
+    width: 400px;
+    height: 220px;
+  }
+  .summary-triangle .s-node {
+    position: absolute;
+    z-index: 10;
+  }
+  .summary-triangle .s-top {
+    top: 0;
+    left: 50%;
+    transform: translateX(-50%);
+  }
+  .summary-triangle .s-left {
+    bottom: 0;
+    left: 0;
+  }
+  .summary-triangle .s-right {
+    bottom: 0;
+    right: 0;
+  }
+  .summary-triangle .s-center {
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+  }
+  .summary-svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 1;
+  }
+  .summary-stack {
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  /* ── Page Nav ── */
+  .page-nav {
+    position: fixed;
+    top: 12px;
+    right: 16px;
+    display: flex;
+    gap: 6px;
+    z-index: 200;
+  }
+  .page-nav a {
+    color: var(--muted);
+    text-decoration: none;
+    font-size: 0.72rem;
+    font-weight: 600;
+    padding: 3px 8px;
+    border-radius: 4px;
+    background: rgba(0,0,0,0.03);
+    border: 1px solid rgba(0,0,0,0.06);
+    transition: color 0.15s, background 0.15s;
+  }
+  .page-nav a:hover, .page-nav a.current {
+    color: var(--accent);
+    background: rgba(37,99,235,0.04);
+  }
+
+  /* ── Responsive ── */
+  @media (max-width: 800px) {
+    .slide { padding: 40px 24px; }
+    h1 { font-size: 2.2rem; }
+    h2 { font-size: 1.6rem; }
+    .cards-2, .cards-3, .convo-row, .convo-row-3, .needs-grid, .needs-grid-3 { grid-template-columns: 1fr; }
+    .vs-row { flex-direction: column; gap: 16px; }
+    .vs-arrow { transform: rotate(90deg); }
+    .triangle-container { width: 100%; max-width: 320px; height: 300px; }
+    .triangle-svg, .arch-triangle-svg, .summary-svg { width: 100%; height: 100%; }
+    .arch-triangle { width: 100%; max-width: 320px; height: 160px; }
+    .summary-triangle { width: 100%; max-width: 300px; height: 180px; }
+    .page-nav { top: 8px; right: 8px; }
+    .page-nav a { font-size: 0.65rem; padding: 2px 5px; }
+    .slide { padding-top: 50px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Page Nav -->
+<nav class="page-nav" aria-label="サイトナビゲーション">
+  <a href="index.html">トップ</a>
+  <a href="demo.html">デモ</a>
+  <a href="slides.html" class="current">スライド</a>
+  <a href="analysis.html">分析</a>
+  <a href="settings.html">設定</a>
+</nav>
+
+<div class="deck" id="deck" role="region" aria-label="プレゼンテーション" aria-live="polite">
+
+  <!-- ====== SLIDE 1: Title ====== -->
+  <div class="slide active" data-slide="0" role="tabpanel" aria-label="スライド1: タイトル">
+    <div class="tag">BK AI Workplace</div>
+    <h1>Bridge</h1>
+    <p class="subtitle">
+      エンジニア・経営層・デザイナーが<br>
+      お互いの言葉で理解し合えるAIプラットフォーム
+    </p>
+    <div class="triangle-container">
+      <!-- SVG connection lines with arrows -->
+      <svg class="triangle-svg" viewBox="0 0 480 420" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <marker id="arrow1" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+            <polygon points="0 0, 8 3, 0 6" fill="#94a3b8" opacity="0.7"/>
+          </marker>
+          <marker id="arrow1r" markerWidth="8" markerHeight="6" refX="1" refY="3" orient="auto">
+            <polygon points="8 0, 0 3, 8 6" fill="#94a3b8" opacity="0.7"/>
+          </marker>
+        </defs>
+        <!-- Edge: Top (経営層) ↔ Bottom-Left (エンジニア) -->
+        <line x1="200" y1="80" x2="95" y2="330" stroke="#94a3b8" stroke-width="2" opacity="0.5" marker-end="url(#arrow1)" marker-start="url(#arrow1r)"/>
+        <!-- Edge: Top (経営層) ↔ Bottom-Right (デザイナー) -->
+        <line x1="280" y1="80" x2="385" y2="330" stroke="#94a3b8" stroke-width="2" opacity="0.5" marker-end="url(#arrow1)" marker-start="url(#arrow1r)"/>
+        <!-- Edge: Bottom-Left (エンジニア) ↔ Bottom-Right (デザイナー) -->
+        <line x1="150" y1="370" x2="330" y2="370" stroke="#94a3b8" stroke-width="2" opacity="0.5" marker-end="url(#arrow1)" marker-start="url(#arrow1r)"/>
+        <!-- Center lines: Bridge to each vertex -->
+        <line x1="240" y1="195" x2="240" y2="80" stroke="#94a3b8" stroke-width="1.5" opacity="0.35" stroke-dasharray="4 4"/>
+        <line x1="225" y1="215" x2="100" y2="345" stroke="#94a3b8" stroke-width="1.5" opacity="0.35" stroke-dasharray="4 4"/>
+        <line x1="255" y1="215" x2="380" y2="345" stroke="#94a3b8" stroke-width="1.5" opacity="0.35" stroke-dasharray="4 4"/>
+      </svg>
+      <!-- Top vertex: 経営層 -->
+      <div class="triangle-vertex top">
+        <div class="flow-box" style="border-color: var(--accent2);">
+          <div style="font-size:1.6rem;">💼</div>
+          <div style="font-weight:600;">経営層</div>
+          <div class="label">ビジネス語</div>
+        </div>
+      </div>
+      <!-- Bottom-left vertex: エンジニア -->
+      <div class="triangle-vertex bottom-left">
+        <div class="flow-box" style="border-color: var(--accent3);">
+          <div style="font-size:1.6rem;">💻</div>
+          <div style="font-weight:600;">エンジニア</div>
+          <div class="label">技術語</div>
+        </div>
+      </div>
+      <!-- Bottom-right vertex: デザイナー -->
+      <div class="triangle-vertex bottom-right">
+        <div class="flow-box" style="border-color: var(--green);">
+          <div style="font-size:1.6rem;">🎨</div>
+          <div style="font-weight:600;">デザイナー</div>
+          <div class="label">デザイン語</div>
+        </div>
+      </div>
+      <!-- Center: Bridge AI -->
+      <div class="triangle-center">
+        <div class="flow-box highlight" style="padding: 22px 28px;">
+          <div style="font-size:1.8rem;">🤖</div>
+          <div style="font-weight:700; font-size:1.1rem;">Bridge AI</div>
+          <div class="label">三者間自動翻訳</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ====== SLIDE 2: Problem ====== -->
+  <div class="slide" data-slide="1" role="tabpanel" aria-label="スライド2: 課題">
+    <div class="tag">課題</div>
+    <h2>同じプロジェクト、違う言語</h2>
+    <div class="vs-row">
+      <div class="vs-box eng">
+        <div style="font-size:2rem; margin-bottom:12px;">💻</div>
+        <h3 style="color: var(--accent3);">エンジニア</h3>
+        <div class="speech">
+          <span>PR #142 がマージされてなくて、<br>CI/CDパイプラインが red です。<br>BK-89 のDB移行に依存してます。</span>
+        </div>
+      </div>
+      <div class="vs-arrow">&#10231;</div>
+      <div class="vs-box mgmt">
+        <div style="font-size:2rem; margin-bottom:12px;">💼</div>
+        <h3 style="color: var(--accent2);">経営層</h3>
+        <div class="speech">
+          <span>で、結局いつリリースできるの？<br>コストはどうなってる？<br>何を判断すればいい？</span>
+        </div>
+      </div>
+      <div class="vs-arrow">&#10231;</div>
+      <div class="vs-box des">
+        <div style="font-size:2rem; margin-bottom:12px;">🎨</div>
+        <h3 style="color: var(--green);">デザイナー</h3>
+        <div class="speech">
+          <span>Figmaでコンポーネント作ったのに、<br>実装が全然違う。<br>レスポンシブの定義も無視されてる…</span>
+        </div>
+      </div>
+    </div>
+    <p style="margin-top: 32px; text-align: center; max-width: 600px;">
+      3者それぞれの専門用語の壁により、重要な情報が伝わらず<br>意思決定の遅延やミスコミュニケーションが発生
+    </p>
+  </div>
+
+  <!-- ====== SLIDE 3: Solution ====== -->
+  <div class="slide" data-slide="2" role="tabpanel" aria-label="スライド3: 解決策">
+    <div class="tag">解決策</div>
+    <h2>Bridge が自動翻訳する</h2>
+    <p class="subtitle">同じ質問、同じデータ、<strong style="color: var(--text);">相手に合った言葉</strong>で回答</p>
+    <div class="convo" style="max-width: 1200px;">
+      <div style="text-align:center; font-weight:600; color:var(--text); font-size:1.1rem; margin-bottom: 4px;">
+        質問: 「プロジェクトの進捗は？」
+      </div>
+      <div class="convo-row-3">
+        <div class="convo-item mgmt">
+          <div class="role">💼 経営層への回答</div>
+          <div class="a">
+            <strong>完了率 78%</strong>、予定通り。<br>
+            ブロッカー2件:<br>
+            ・決済機能の承認待ち（<strong>2日以内の判断必要</strong>）<br>
+            ・外部API仕様の確定待ち<br>
+            今月のAIコスト: <strong>$1,200 / $2,000予算</strong>
+          </div>
+        </div>
+        <div class="convo-item eng">
+          <div class="role">💻 エンジニアへの回答</div>
+          <div class="a">
+            Sprint 12: <strong>18/24 Issue完了 (75%)</strong><br>
+            ブロッカー:<br>
+            ・<strong>BK-89</strong>: DB移行依存 → migration PR #156 待ち<br>
+            ・<strong>BK-102</strong>: API設計未確定<br>
+            PRレビュー待ち: <strong>#156</strong>(2日), <strong>#159</strong>(1日)
+          </div>
+        </div>
+        <div class="convo-item des">
+          <div class="role">🎨 デザイナーへの回答</div>
+          <div class="a">
+            コンポーネント完成率 <strong>85%</strong> (42/50)<br>
+            未解決レビューコメント: <strong>3件</strong><br>
+            ・ボタンのhover状態未定義 → Figma更新済み<br>
+            ・LP配色のコントラスト不足 → WCAG AA達成済み<br>
+            エンジニアハンドオフ待ち: <strong>5コンポーネント</strong>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ====== SLIDE 4: Architecture ====== -->
+  <div class="slide" data-slide="3" role="tabpanel" aria-label="スライド4: アーキテクチャ">
+    <div class="tag">仕組み</div>
+    <h2>システム構成</h2>
+    <div class="arch">
+      <!-- Triangle of 3 user roles -->
+      <div class="arch-triangle">
+        <svg class="arch-triangle-svg" viewBox="0 0 500 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <!-- Lines between the 3 roles -->
+          <line x1="250" y1="45" x2="75" y2="165" stroke="#94a3b8" stroke-width="1.5" opacity="0.3"/>
+          <line x1="250" y1="45" x2="425" y2="165" stroke="#94a3b8" stroke-width="1.5" opacity="0.3"/>
+          <line x1="120" y1="175" x2="380" y2="175" stroke="#94a3b8" stroke-width="1.5" opacity="0.3"/>
+        </svg>
+        <div class="arch-box a-top" style="border-color: var(--accent2);">💼 経営層<small>Open WebUI</small></div>
+        <div class="arch-box a-left" style="border-color: var(--accent3);">💻 エンジニア<small>Open WebUI</small></div>
+        <div class="arch-box a-right" style="border-color: var(--green);">🎨 デザイナー<small>Open WebUI</small></div>
+      </div>
+      <!-- Down arrows from all 3 -->
+      <div style="display: flex; gap: 100px; justify-content: center; color: var(--muted); font-size: 1.2rem;">
+        <span>&#8600;</span>
+        <span>&#8595;</span>
+        <span>&#8601;</span>
+      </div>
+      <div class="arch-row">
+        <div class="arch-box core" style="min-width: 280px;">
+          🤖 <strong>Pipeline</strong> — ロール自動判定<small>ユーザーのグループから経営層/エンジニア/デザイナーの3ロールを識別</small>
+        </div>
+      </div>
+      <div class="arch-line">&#8595;</div>
+      <div class="arch-row">
+        <div class="arch-box core" style="min-width: 280px;">
+          🎯 <strong>Bridge API</strong> — データ収集 + AI翻訳<small>DevLakeからプロジェクト指標を取得 → LLMでロール別に変換</small>
+        </div>
+      </div>
+      <div class="arch-line">&#8595;</div>
+      <div class="arch-row">
+        <div class="arch-box">Jira<small>Issue / Sprint</small></div>
+        <div class="arch-box">GitHub<small>PR / Deploy</small></div>
+        <div class="arch-box">DevLake<small>データ統合</small></div>
+        <div class="arch-box">LiteLLM<small>AI Gateway</small></div>
+        <div class="arch-box" style="border-color: var(--green);">Figma<small>コンポーネント / コメント</small></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ====== SLIDE 5: Features ====== -->
+  <div class="slide" data-slide="4" role="tabpanel" aria-label="スライド5: 機能">
+    <div class="tag">機能</div>
+    <h2>3つのコア機能</h2>
+    <div class="cards cards-3">
+      <div class="card">
+        <span class="icon">💬</span>
+        <h3>自然言語クエリ</h3>
+        <p>「進捗は？」「リスクは？」と聞くだけ。AIがプロジェクトデータを参照し、ロールに合った言葉で回答。</p>
+      </div>
+      <div class="card">
+        <span class="icon">🔄</span>
+        <h3>言語ブリッジ</h3>
+        <p>技術用語 &#10231; ビジネス用語 &#10231; デザイン用語を自動変換。「PRレビュー待ち」→「コード確認の承認待ち」→「ハンドオフ待ち」のように翻訳。</p>
+      </div>
+      <div class="card">
+        <span class="icon">🤝</span>
+        <h3>ニーズ分析</h3>
+        <p>経営層・エンジニア・デザイナーの三者間で互いに何を求めているかをAIが自動分析。コミュニケーションギャップを可視化。</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ====== SLIDE 6: Needs ====== -->
+  <div class="slide" data-slide="5" role="tabpanel" aria-label="スライド6: ニーズ可視化">
+    <div class="tag">ニーズ可視化</div>
+    <h2>お互いが必要としていること</h2>
+    <div style="display: flex; flex-direction: column; gap: 28px; width: 100%; max-width: 1200px;">
+      <!-- Pair 1: 経営層 ↔ エンジニア -->
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+        <div class="needs-col">
+          <h3 style="color: var(--accent2); font-size: 1rem;">💼 経営層 → 💻 エンジニア</h3>
+          <div class="need-item"><span class="dot pink"></span>進捗の可視性（完了率・遅延リスク）</div>
+          <div class="need-item"><span class="dot pink"></span>納期予測とコスト対効果</div>
+        </div>
+        <div class="needs-col">
+          <h3 style="color: var(--accent3); font-size: 1rem;">💻 エンジニア → 💼 経営層</h3>
+          <div class="need-item"><span class="dot cyan"></span>優先度の明確化と根拠</div>
+          <div class="need-item"><span class="dot cyan"></span>ブロッカー解除の意思決定</div>
+        </div>
+      </div>
+      <!-- Pair 2: 経営層 ↔ デザイナー -->
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+        <div class="needs-col">
+          <h3 style="color: var(--accent2); font-size: 1rem;">💼 経営層 → 🎨 デザイナー</h3>
+          <div class="need-item"><span class="dot pink"></span>ブランド一貫性の担保</div>
+          <div class="need-item"><span class="dot pink"></span>コンバージョン改善のUI最適化</div>
+        </div>
+        <div class="needs-col">
+          <h3 style="color: var(--green); font-size: 1rem;">🎨 デザイナー → 💼 経営層</h3>
+          <div class="need-item"><span class="dot green"></span>ブランド方針の承認</div>
+          <div class="need-item"><span class="dot green"></span>ユーザーリサーチ予算</div>
+        </div>
+      </div>
+      <!-- Pair 3: エンジニア ↔ デザイナー -->
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+        <div class="needs-col">
+          <h3 style="color: var(--accent3); font-size: 1rem;">💻 エンジニア → 🎨 デザイナー</h3>
+          <div class="need-item"><span class="dot cyan"></span>実装可能な仕様・レスポンシブ定義</div>
+          <div class="need-item"><span class="dot cyan"></span>デザイントークンの統一</div>
+        </div>
+        <div class="needs-col">
+          <h3 style="color: var(--green); font-size: 1rem;">🎨 デザイナー → 💻 エンジニア</h3>
+          <div class="need-item"><span class="dot green"></span>デザイン通りの実装精度</div>
+          <div class="need-item"><span class="dot green"></span>技術的制約の早期共有</div>
+        </div>
+      </div>
+    </div>
+    <p style="margin-top: 24px; text-align: center; font-size: 0.95rem;">
+      Bridge がプロジェクトデータから<strong style="color: var(--text);">具体的なニーズを自動抽出</strong>して提示
+    </p>
+  </div>
+
+  <!-- ====== SLIDE 7: API ====== -->
+  <div class="slide" data-slide="6" role="tabpanel" aria-label="スライド7: API">
+    <div class="tag">API</div>
+    <h2>Bridge API エンドポイント</h2>
+    <div class="cards cards-2" style="max-width: 900px;">
+      <div class="card">
+        <h3 style="font-family: monospace; font-size: 1rem;">POST /query</h3>
+        <p>自然言語でプロジェクトについて質問。<code style="color:var(--accent3);">role</code> パラメータで経営語/技術語を切替。</p>
+      </div>
+      <div class="card">
+        <h3 style="font-family: monospace; font-size: 1rem;">GET /metrics/{project}</h3>
+        <p>Issue完了率、PR状況、スプリント進捗、デプロイ状況、ブロッカー一覧を取得。</p>
+      </div>
+      <div class="card">
+        <h3 style="font-family: monospace; font-size: 1rem;">GET /summary/{project}</h3>
+        <p>プロジェクトの包括的サマリーを生成。<code style="color:var(--accent3);">?role=management</code> でロール指定。</p>
+      </div>
+      <div class="card">
+        <h3 style="font-family: monospace; font-size: 1rem;">GET /needs/{project}</h3>
+        <p>三者のニーズをAIが分析。相互理解のギャップを特定。</p>
+      </div>
+      <div class="card">
+        <h3 style="font-family: monospace; font-size: 1rem;">GET /figma/{file_key}</h3>
+        <p>Figmaファイルのコンポーネント・コメント・バージョン情報を取得。</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ====== SLIDE 8: Benefits ====== -->
+  <div class="slide" data-slide="7" role="tabpanel" aria-label="スライド8: 効果">
+    <div class="tag">効果</div>
+    <h2>導入メリット</h2>
+    <ul class="benefit-list">
+      <li>
+        <span class="num">1</span>
+        <span class="text"><strong>意思決定の加速</strong> — 技術報告・デザイン承認を待たず、経営層がリアルタイムでプロジェクト状況を把握。判断に必要な情報がビジネス語で即座に届く。デザイナーも実装状況をデザイン語で確認でき、承認フローが高速化。</span>
+      </li>
+      <li>
+        <span class="num">2</span>
+        <span class="text"><strong>報告コストの削減</strong> — エンジニアが経営向け報告書を手作業で作る時間をゼロに。デザイナーのハンドオフ報告（実装差分・コンポーネント進捗）もAIがデータから自動生成。三者間の報告がすべて自動化。</span>
+      </li>
+      <li>
+        <span class="num">3</span>
+        <span class="text"><strong>ミスコミュニケーション防止</strong> — 技術用語「技術的負債」「MTTR」をビジネス語に、デザイン用語「コンポーネント」→「画面パーツ」、「トークン」→「デザイン規格」のように三者間の専門用語を相手が理解できる言葉に自動変換。認識のズレを解消。</span>
+      </li>
+      <li>
+        <span class="num">4</span>
+        <span class="text"><strong>ニーズの見える化</strong> — 経営層・エンジニア・デザイナーの三者がお互いに何を求めているか、データに基づいて自動分析。会議前に論点が明確になる。</span>
+      </li>
+      <li>
+        <span class="num">5</span>
+        <span class="text"><strong>既存インフラに統合</strong> — Jira / GitHub / DevLake / Figma の既存データを活用。新しいツール学習不要。チャットで聞くだけ。</span>
+      </li>
+    </ul>
+  </div>
+
+  <!-- ====== SLIDE 9: Summary ====== -->
+  <div class="slide" data-slide="8" role="tabpanel" aria-label="スライド9: まとめ">
+    <h1>Bridge</h1>
+    <p class="subtitle" style="font-size: 1.5rem; color: var(--text); margin-bottom: 16px;">
+      エンジニア・経営層・デザイナー<br>3者の言葉の壁をAIで取り除く
+    </p>
+    <p class="subtitle" style="margin-bottom: 32px;">
+      同じデータ、同じプラットフォーム。<br>
+      それぞれの言語で、お互いを理解する。
+    </p>
+    <div class="summary-layout">
+      <!-- Triangle showing 3-way relationship -->
+      <div class="summary-triangle">
+        <svg class="summary-svg" viewBox="0 0 400 220" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <marker id="arrow2" markerWidth="6" markerHeight="5" refX="5" refY="2.5" orient="auto">
+              <polygon points="0 0, 6 2.5, 0 5" fill="#94a3b8" opacity="0.6"/>
+            </marker>
+            <marker id="arrow2r" markerWidth="6" markerHeight="5" refX="1" refY="2.5" orient="auto">
+              <polygon points="6 0, 0 2.5, 6 5" fill="#94a3b8" opacity="0.6"/>
+            </marker>
+          </defs>
+          <!-- Triangle edges -->
+          <line x1="200" y1="40" x2="60" y2="180" stroke="#94a3b8" stroke-width="1.5" opacity="0.4" marker-end="url(#arrow2)" marker-start="url(#arrow2r)"/>
+          <line x1="200" y1="40" x2="340" y2="180" stroke="#94a3b8" stroke-width="1.5" opacity="0.4" marker-end="url(#arrow2)" marker-start="url(#arrow2r)"/>
+          <line x1="100" y1="195" x2="300" y2="195" stroke="#94a3b8" stroke-width="1.5" opacity="0.4" marker-end="url(#arrow2)" marker-start="url(#arrow2r)"/>
+          <!-- Center dashed lines -->
+          <line x1="200" y1="110" x2="200" y2="45" stroke="#94a3b8" stroke-width="1" opacity="0.3" stroke-dasharray="3 3"/>
+          <line x1="190" y1="120" x2="70" y2="185" stroke="#94a3b8" stroke-width="1" opacity="0.3" stroke-dasharray="3 3"/>
+          <line x1="210" y1="120" x2="330" y2="185" stroke="#94a3b8" stroke-width="1" opacity="0.3" stroke-dasharray="3 3"/>
+        </svg>
+        <!-- Top: 経営層 -->
+        <div class="s-node s-top">
+          <div class="flow-box" style="border-color: var(--accent2); padding: 10px 16px;">
+            <div style="font-weight:600; color: var(--accent2); font-size: 0.9rem;">💼 経営層</div>
+          </div>
+        </div>
+        <!-- Bottom-left: エンジニア -->
+        <div class="s-node s-left">
+          <div class="flow-box" style="border-color: var(--accent3); padding: 10px 16px;">
+            <div style="font-weight:600; color: var(--accent3); font-size: 0.9rem;">💻 エンジニア</div>
+          </div>
+        </div>
+        <!-- Bottom-right: デザイナー -->
+        <div class="s-node s-right">
+          <div class="flow-box" style="border-color: var(--green); padding: 10px 16px;">
+            <div style="font-weight:600; color: var(--green); font-size: 0.9rem;">🎨 デザイナー</div>
+          </div>
+        </div>
+        <!-- Center: Bridge -->
+        <div class="s-node s-center">
+          <div class="flow-box highlight" style="padding: 10px 18px;">
+            <div style="font-weight:700; font-size: 0.95rem;">🤖 Bridge</div>
+          </div>
+        </div>
+      </div>
+      <!-- Tech stack row -->
+      <div class="summary-stack">
+        <div class="flow-box" style="border-color: var(--green); background: rgba(16,185,129,0.06); padding: 12px 16px;">
+          <div style="font-weight:600; color: var(--green); font-size: 0.85rem;">Open WebUI</div>
+          <div class="label">チャットUI</div>
+        </div>
+        <div class="flow-box" style="border-color: var(--accent); background: rgba(37,99,235,0.03); padding: 12px 16px;">
+          <div style="font-weight:600; color: var(--accent); font-size: 0.85rem;">Bridge API</div>
+          <div class="label">データ + AI翻訳</div>
+        </div>
+        <div class="flow-box" style="border-color: var(--orange); background: rgba(245,158,11,0.06); padding: 12px 16px;">
+          <div style="font-weight:600; color: var(--orange); font-size: 0.85rem;">DevLake</div>
+          <div class="label">Jira + GitHub</div>
+        </div>
+        <div class="flow-box" style="border-color: var(--green); background: rgba(16,185,129,0.06); padding: 12px 16px;">
+          <div style="font-weight:600; color: var(--green); font-size: 0.85rem;">Figma</div>
+          <div class="label">コンポーネント</div>
+        </div>
+      </div>
+    </div>
+    <p style="margin-top: 32px; font-size: 0.85rem; color: var(--muted);">
+      BK AI Workplace &mdash; Bridge v1.2
+    </p>
+  </div>
+
+</div>
+
+<!-- Navigation -->
+<nav class="nav" aria-label="スライドナビゲーション">
+  <button id="prev" aria-label="前のスライド">&#8592;</button>
+  <div class="dots" id="dots" role="tablist" aria-label="スライド一覧"></div>
+  <button id="next" aria-label="次のスライド">&#8594;</button>
+</nav>
+
+<script>
+  const slides = document.querySelectorAll('.slide');
+  const dotsEl = document.getElementById('dots');
+  let current = 0;
+
+  // Build dots
+  slides.forEach((_, i) => {
+    const d = document.createElement('span');
+    d.setAttribute('role', 'button');
+    d.setAttribute('aria-label', `Slide ${i + 1}`);
+    d.setAttribute('tabindex', '0');
+    if (i === 0) d.classList.add('active');
+    d.addEventListener('click', () => go(i));
+    d.addEventListener('keydown', (e) => { if (e.key === 'Enter') go(i); });
+    dotsEl.appendChild(d);
+  });
+  const dots = dotsEl.querySelectorAll('span');
+
+  function go(n) {
+    if (n < 0 || n >= slides.length) return;
+    slides[current].classList.remove('active');
+    dots[current].classList.remove('active');
+    current = n;
+    slides[current].classList.add('active');
+    dots[current].classList.add('active');
+  }
+
+  document.getElementById('prev').addEventListener('click', () => go(current - 1));
+  document.getElementById('next').addEventListener('click', () => go(current + 1));
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight') { e.preventDefault(); go(current + 1); }
+    if (e.key === 'ArrowLeft') { e.preventDefault(); go(current - 1); }
+    if (e.key === ' ' && e.target === document.body) { e.preventDefault(); go(current + 1); }
+    if (e.key === 'Home') { e.preventDefault(); go(0); }
+    if (e.key === 'End') { e.preventDefault(); go(slides.length - 1); }
+  });
+
+  // Touch swipe
+  let touchX = 0;
+  document.addEventListener('touchstart', (e) => { touchX = e.touches[0].clientX; });
+  document.addEventListener('touchend', (e) => {
+    const diff = touchX - e.changedTouches[0].clientX;
+    if (Math.abs(diff) > 50) { diff > 0 ? go(current + 1) : go(current - 1); }
+  });
+</script>
+
+</body>
+</html>

@@ -1,0 +1,1046 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BK AI Workplace — Bridge 管理画面</title>
+<style>
+  :root {
+    --bg: #f8fafc;
+    --sidebar: #0f172a;
+    --surface: #ffffff;
+    --card: #f1f5f9;
+    --accent: #2563eb;
+    --accent2: #8b5cf6;
+    --accent3: #2563eb;
+    --text: #0f172a;
+    --muted: #64748b;
+    --green: #10b981;
+    --orange: #f59e0b;
+    --red: #ef4444;
+    --border: #e2e8f0;
+    --contractor: #06b6d4;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: 'Segoe UI', 'Hiragino Sans', 'Noto Sans JP', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+  }
+
+  /* ── Top Nav ── */
+  .topnav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 32px;
+    border-bottom: 1px solid var(--border);
+    background: var(--sidebar);
+  }
+  .topnav-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .topnav .logo {
+    width: 32px; height: 32px;
+    background: var(--accent);
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.9rem; font-weight: 800; color: white;
+    text-decoration: none;
+  }
+  .topnav .title { font-weight: 700; font-size: 1rem; color: #f1f5f9; }
+  .topnav .title small { display: block; font-size: 0.7rem; color: #94a3b8; font-weight: 400; }
+  .back-link {
+    color: #94a3b8;
+    text-decoration: none;
+    font-size: 0.85rem;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .back-link:hover { opacity: 0.8; }
+
+  /* ── Layout ── */
+  .layout {
+    display: flex;
+    max-width: 1200px;
+    margin: 0 auto;
+    min-height: calc(100vh - 61px);
+  }
+
+  /* ── Side Tabs ── */
+  .side-tabs {
+    width: 240px;
+    background: var(--sidebar);
+    border-right: 1px solid var(--border);
+    padding: 24px 12px;
+    flex-shrink: 0;
+  }
+  .side-tabs h3 {
+    font-size: 0.7rem;
+    color: #94a3b8;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    padding: 0 12px 8px;
+    font-weight: 600;
+  }
+  .tab-btn {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    padding: 10px 12px;
+    background: none;
+    border: none;
+    color: #94a3b8;
+    font-size: 0.88rem;
+    border-radius: 8px;
+    cursor: pointer;
+    text-align: left;
+    margin-bottom: 2px;
+    transition: background 0.15s, color 0.15s;
+  }
+  .tab-btn:hover { background: rgba(255,255,255,0.06); color: #e2e8f0; }
+  .tab-btn.active { background: rgba(37,99,235,0.2); color: #f1f5f9; font-weight: 600; }
+  .tab-btn .tab-icon { font-size: 1.1rem; width: 24px; text-align: center; }
+  .tab-btn .tab-badge {
+    margin-left: auto;
+    font-size: 0.65rem;
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-weight: 600;
+  }
+  .badge-eng { background: #dbeafe; color: var(--accent3); }
+  .badge-des { background: #ede9fe; color: var(--accent2); }
+  .badge-mng { background: #fef3c7; color: var(--orange); }
+  .badge-prj { background: rgba(37,99,235,0.1); color: var(--accent); }
+  .side-tabs .divider {
+    height: 1px;
+    background: rgba(255,255,255,0.06);
+    margin: 12px 0;
+  }
+
+  /* ── Content ── */
+  .content {
+    flex: 1;
+    padding: 32px 40px;
+    overflow-y: auto;
+  }
+  .content-header {
+    margin-bottom: 32px;
+  }
+  .content-header h2 {
+    font-size: 1.4rem;
+    font-weight: 700;
+    margin-bottom: 6px;
+  }
+  .content-header p {
+    color: var(--muted);
+    font-size: 0.88rem;
+    line-height: 1.5;
+  }
+
+  .panel { display: none; }
+  .panel.active { display: block; }
+
+  /* ── Form ── */
+  .section {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 24px;
+    margin-bottom: 20px;
+  }
+  .section-title { font-size: 0.95rem; font-weight: 700; margin-bottom: 4px; }
+  .section-desc { font-size: 0.78rem; color: var(--muted); margin-bottom: 16px; }
+
+  .form-group { margin-bottom: 16px; }
+  .form-group:last-child { margin-bottom: 0; }
+  .form-group label {
+    display: block;
+    font-size: 0.82rem;
+    font-weight: 600;
+    margin-bottom: 6px;
+    color: var(--text);
+  }
+  .form-group label .optional { font-weight: 400; color: var(--muted); font-size: 0.75rem; }
+  .form-group input[type="text"],
+  .form-group input[type="url"],
+  .form-group input[type="password"],
+  .form-group input[type="number"],
+  .form-group select,
+  .form-group textarea {
+    width: 100%;
+    padding: 10px 14px;
+    background: var(--card);
+    border: 1px solid rgba(0,0,0,0.08);
+    border-radius: 8px;
+    color: var(--text);
+    font-size: 0.88rem;
+    font-family: inherit;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .form-group input:focus, .form-group select:focus, .form-group textarea:focus { border-color: var(--accent); }
+  .form-group textarea { resize: vertical; min-height: 80px; }
+  .form-group .hint { font-size: 0.72rem; color: var(--muted); margin-top: 4px; }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+
+  /* Tags Input */
+  .tags-input {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 8px 10px;
+    background: var(--card);
+    border: 1px solid rgba(0,0,0,0.08);
+    border-radius: 8px;
+    min-height: 42px;
+    cursor: text;
+    transition: border-color 0.2s;
+  }
+  .tags-input:focus-within { border-color: var(--accent); }
+  .tags-input .tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    background: rgba(37,99,235,0.06);
+    color: var(--accent);
+    font-size: 0.78rem;
+    font-weight: 600;
+    padding: 3px 8px;
+    border-radius: 5px;
+  }
+  .tags-input .tag .remove { cursor: pointer; font-size: 0.9rem; opacity: 0.6; line-height: 1; }
+  .tags-input .tag .remove:hover { opacity: 1; }
+  .tags-input input {
+    flex: 1; min-width: 100px; background: none; border: none;
+    color: var(--text); font-size: 0.85rem; outline: none; padding: 2px 4px;
+  }
+
+  /* Toggle */
+  .toggle-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .toggle-row:last-child { border-bottom: none; }
+  .toggle-label { font-size: 0.85rem; font-weight: 500; }
+  .toggle-label small { display: block; font-size: 0.72rem; color: var(--muted); font-weight: 400; margin-top: 2px; }
+  .toggle {
+    position: relative;
+    width: 44px;
+    height: 24px;
+    cursor: pointer;
+  }
+  .toggle input { position: absolute; width: 44px; height: 24px; opacity: 0; cursor: pointer; z-index: 1; margin: 0; }
+  .toggle .slider { position: absolute; inset: 0; background: rgba(0,0,0,0.06); border-radius: 12px; transition: background 0.2s; }
+  .toggle .slider::after {
+    content: ''; position: absolute; width: 18px; height: 18px; left: 3px; top: 3px;
+    background: white; border-radius: 50%; transition: transform 0.2s;
+  }
+  .toggle input:checked + .slider { background: var(--accent); }
+  .toggle input:checked + .slider::after { transform: translateX(20px); }
+
+  /* Buttons */
+  .btn-row { display: flex; gap: 12px; margin-top: 24px; justify-content: flex-end; }
+  .btn {
+    padding: 10px 24px; border: none; border-radius: 8px; font-size: 0.88rem;
+    font-weight: 600; cursor: pointer; transition: opacity 0.15s, transform 0.1s; font-family: inherit;
+  }
+  .btn:hover { opacity: 0.9; }
+  .btn:active { transform: scale(0.98); }
+  .btn-primary { background: var(--accent); color: white; }
+  .btn-secondary { background: rgba(0,0,0,0.06); color: var(--text); }
+
+  /* Toast */
+  .toast {
+    position: fixed; bottom: 32px; right: 32px;
+    background: var(--green); color: #fff;
+    padding: 12px 24px; border-radius: 8px;
+    font-size: 0.88rem; font-weight: 600;
+    opacity: 0; transform: translateY(20px);
+    transition: opacity 0.3s, transform 0.3s;
+    pointer-events: none; z-index: 100;
+  }
+  .toast.show { opacity: 1; transform: translateY(0); }
+
+  /* ── Project Management Styles ── */
+  .project-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px 24px;
+    margin-bottom: 16px;
+    transition: border-color 0.2s;
+  }
+  .project-card:hover { border-color: var(--accent); }
+  .project-card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+  }
+  .project-card-header h3 { font-size: 1.05rem; font-weight: 700; }
+  .project-status {
+    font-size: 0.72rem;
+    font-weight: 600;
+    padding: 3px 10px;
+    border-radius: 6px;
+  }
+  .project-status.active { background: rgba(16,185,129,0.1); color: var(--green); }
+  .project-status.planning { background: rgba(245,158,11,0.1); color: var(--orange); }
+  .project-card-desc {
+    font-size: 0.85rem;
+    color: var(--muted);
+    margin-bottom: 16px;
+  }
+  .project-card-meta {
+    display: flex;
+    gap: 24px;
+    font-size: 0.82rem;
+    color: var(--muted);
+    margin-bottom: 16px;
+  }
+  .project-card-meta strong { color: var(--text); }
+
+  .member-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .member-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 14px;
+    background: var(--card);
+    border-radius: 8px;
+    font-size: 0.85rem;
+  }
+  .member-role-icon { font-size: 1.1rem; width: 24px; text-align: center; }
+  .member-name { font-weight: 600; flex: 1; }
+  .member-label { color: var(--muted); font-size: 0.78rem; }
+  .member-role-badge {
+    font-size: 0.68rem;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 4px;
+  }
+  .member-role-badge.eng { background: #dbeafe; color: var(--accent); }
+  .member-role-badge.des { background: #ede9fe; color: var(--accent2); }
+  .member-role-badge.mng { background: #fef3c7; color: var(--orange); }
+  .member-role-badge.con { background: rgba(6,182,212,0.1); color: var(--contractor); }
+
+  .contractor-section {
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px dashed var(--border);
+  }
+  .contractor-section-label {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--contractor);
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .add-member-btn {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 14px;
+    background: rgba(37,99,235,0.04);
+    border: 1px dashed var(--accent);
+    border-radius: 8px;
+    color: var(--accent);
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s;
+    margin-top: 8px;
+  }
+  .add-member-btn:hover { background: rgba(37,99,235,0.08); }
+
+  .permission-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-top: 12px;
+  }
+  .permission-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 12px;
+    background: var(--card);
+    border-radius: 6px;
+    font-size: 0.8rem;
+  }
+  .permission-item input[type="checkbox"] {
+    accent-color: var(--accent);
+  }
+  .permission-item input[type="checkbox"]:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+  .permission-item input[type="checkbox"]:disabled + span,
+  .permission-item:has(input:disabled) {
+    opacity: 0.7;
+  }
+
+  /* Responsive */
+  @media (max-width: 768px) {
+    .layout { flex-direction: column; }
+    .side-tabs {
+      width: 100%; flex-direction: row; display: flex;
+      padding: 8px; overflow-x: auto; -webkit-overflow-scrolling: touch;
+      border-right: none; border-bottom: 1px solid var(--border);
+    }
+    .side-tabs h3 { display: none; }
+    .side-tabs .divider { display: none; }
+    .tab-btn { white-space: nowrap; }
+    .content { padding: 24px 16px; }
+    .form-row { grid-template-columns: 1fr; }
+    .topnav { flex-wrap: wrap; gap: 8px; padding: 10px 16px; }
+    .permission-grid { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 480px) {
+    .content { padding: 16px 12px; }
+    .content-header h2 { font-size: 1.2rem; }
+    .section { padding: 16px; }
+    .btn { padding: 10px 16px; font-size: 0.82rem; width: 100%; }
+    .btn-row { flex-direction: column; }
+    .project-card-meta { flex-direction: column; gap: 4px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Top Nav -->
+<nav class="topnav" aria-label="設定ナビゲーション">
+  <div class="topnav-left">
+    <a href="index.html" class="logo" aria-label="トップページへ">B</a>
+    <div class="title">Bridge <small>設定・管理画面</small></div>
+  </div>
+  <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+    <a href="index.html" class="back-link">トップ</a>
+    <a href="demo.html" class="back-link">デモ</a>
+    <a href="slides.html" class="back-link">スライド</a>
+    <a href="analysis.html" class="back-link">分析</a>
+    <a href="settings.html" class="back-link" style="color:#f1f5f9;">設定</a>
+  </div>
+</nav>
+
+<div class="layout">
+  <!-- Side Tabs -->
+  <div class="side-tabs" role="tablist" aria-label="設定カテゴリ">
+    <h3>ロール設定</h3>
+    <button class="tab-btn active" role="tab" aria-selected="true" onclick="switchTab('engineer', event)">
+      <span class="tab-icon">💻</span> エンジニア
+      <span class="tab-badge badge-eng">ENG</span>
+    </button>
+    <button class="tab-btn" role="tab" aria-selected="false" onclick="switchTab('designer', event)">
+      <span class="tab-icon">🎨</span> デザイナー
+      <span class="tab-badge badge-des">DES</span>
+    </button>
+    <button class="tab-btn" role="tab" aria-selected="false" onclick="switchTab('management', event)">
+      <span class="tab-icon">📈</span> 経営層
+      <span class="tab-badge badge-mng">MGR</span>
+    </button>
+    <div class="divider"></div>
+    <h3>プロジェクト</h3>
+    <button class="tab-btn" role="tab" aria-selected="false" onclick="switchTab('projects', event)">
+      <span class="tab-icon">📁</span> プロジェクト管理
+      <span class="tab-badge badge-prj">3</span>
+    </button>
+  </div>
+
+  <!-- Content -->
+  <div class="content">
+
+    <!-- ═══ Engineer Panel ═══ -->
+    <div id="panel-engineer" class="panel active" role="tabpanel">
+      <div class="content-header">
+        <h2>エンジニア設定</h2>
+        <p>GitHub連携や技術スタックなど、Bridgeがあなたのコンテキストを正しく理解するための情報を設定します。</p>
+      </div>
+      <div class="section">
+        <div class="section-title">GitHub連携</div>
+        <div class="section-desc">BridgeがPR・Issue・コード変更を参照し、経営層やデザイナーへ適切に翻訳します。</div>
+        <div class="form-group">
+          <label>リポジトリURL</label>
+          <input type="url" id="eng-repo" placeholder="https://github.com/org/repo">
+          <div class="hint">メインで作業しているリポジトリを指定してください</div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>デフォルトブランチ</label>
+            <input type="text" id="eng-branch" placeholder="main">
+          </div>
+          <div class="form-group">
+            <label>ブランチ戦略</label>
+            <select id="eng-branch-strategy">
+              <option value="gitflow">Git Flow</option>
+              <option value="github-flow" selected>GitHub Flow</option>
+              <option value="trunk">Trunk-Based</option>
+            </select>
+          </div>
+        </div>
+      </div>
+      <div class="section">
+        <div class="section-title">技術スタック</div>
+        <div class="section-desc">使用している技術を登録すると、Bridge が技術用語を正しくコンテキストに含めて翻訳します。</div>
+        <div class="form-group">
+          <label>フレームワーク / 言語</label>
+          <div class="tags-input" id="eng-stack-tags"><input type="text" placeholder="Enter で追加（例: React, TypeScript）"></div>
+        </div>
+        <div class="form-group">
+          <label>インフラ / ツール</label>
+          <div class="tags-input" id="eng-infra-tags"><input type="text" placeholder="Enter で追加（例: AWS, Docker, Terraform）"></div>
+        </div>
+      </div>
+      <div class="section">
+        <div class="section-title">翻訳プリファレンス</div>
+        <div class="section-desc">Bridge が他ロールの発言をあなたに翻訳するとき、どの情報を重視するか設定します。</div>
+        <div class="toggle-row">
+          <div class="toggle-label">技術的実現可能性を強調<small>経営層の要望に対して実装コストや技術的制約を補足</small></div>
+          <label class="toggle"><input type="checkbox" id="eng-pref-feasibility" checked><span class="slider"></span></label>
+        </div>
+        <div class="toggle-row">
+          <div class="toggle-label">デザイン意図の技術解説<small>デザイナーの提案をCSS/コンポーネント観点で解説</small></div>
+          <label class="toggle"><input type="checkbox" id="eng-pref-design" checked><span class="slider"></span></label>
+        </div>
+        <div class="toggle-row">
+          <div class="toggle-label">パフォーマンス影響の自動算出<small>要件変更時のパフォーマンス影響を自動で注記</small></div>
+          <label class="toggle"><input type="checkbox" id="eng-pref-perf"><span class="slider"></span></label>
+        </div>
+        <div class="toggle-row">
+          <div class="toggle-label">見積もり工数を表示<small>翻訳結果に想定工数（SP / 人日）を併記</small></div>
+          <label class="toggle"><input type="checkbox" id="eng-pref-estimate" checked><span class="slider"></span></label>
+        </div>
+      </div>
+      <div class="section">
+        <div class="section-title">コードレビュー基準</div>
+        <div class="section-desc">Bridge がレビュー関連の翻訳で参照するチームの基準です。</div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>テストカバレッジ目標 (%)</label>
+            <input type="number" id="eng-coverage" placeholder="80" min="0" max="100">
+          </div>
+          <div class="form-group">
+            <label>最大PR行数</label>
+            <input type="number" id="eng-pr-lines" placeholder="400">
+          </div>
+        </div>
+        <div class="form-group">
+          <label>レビュー観点メモ <span class="optional">（任意）</span></label>
+          <textarea id="eng-review-notes" placeholder="例: セキュリティ重視、N+1クエリ注意、命名規約はsnake_case..."></textarea>
+        </div>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-secondary" onclick="resetPanel('engineer')">リセット</button>
+        <button class="btn btn-primary" onclick="savePanel('engineer')">保存する</button>
+      </div>
+    </div>
+
+    <!-- ═══ Designer Panel ═══ -->
+    <div id="panel-designer" class="panel" role="tabpanel">
+      <div class="content-header">
+        <h2>デザイナー設定</h2>
+        <p>Figma連携やデザインシステムの情報を設定し、Bridgeがデザイン意図を正確に他ロールへ翻訳できるようにします。</p>
+      </div>
+      <div class="section">
+        <div class="section-title">Figma連携</div>
+        <div class="section-desc">Figmaファイルを連携すると、BridgeがデザイントークンやコンポーネントをPR翻訳に活用します。</div>
+        <div class="form-group">
+          <label>FigmaファイルURL</label>
+          <input type="url" id="des-figma-url" placeholder="https://www.figma.com/file/xxxxx/ProjectName">
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Figma API トークン <span class="optional">（任意）</span></label>
+            <input type="password" id="des-figma-token" placeholder="figd_xxxxx" autocomplete="off">
+          </div>
+          <div class="form-group">
+            <label>プロジェクトID <span class="optional">（任意）</span></label>
+            <input type="text" id="des-figma-project" placeholder="12345678">
+          </div>
+        </div>
+      </div>
+      <div class="section">
+        <div class="section-title">デザインシステム</div>
+        <div class="section-desc">使用しているデザインシステムやトークンの情報を登録します。</div>
+        <div class="form-group">
+          <label>デザインシステム名</label>
+          <input type="text" id="des-system-name" placeholder="例: Material Design 3, 社内DS">
+        </div>
+        <div class="form-group">
+          <label>カラートークン（主要）</label>
+          <div class="tags-input" id="des-color-tags"><input type="text" placeholder="Enter で追加（例: primary-500, surface-dark）"></div>
+        </div>
+        <div class="form-group">
+          <label>使用フォント</label>
+          <div class="tags-input" id="des-font-tags"><input type="text" placeholder="Enter で追加（例: Noto Sans JP, Inter）"></div>
+        </div>
+      </div>
+      <div class="section">
+        <div class="section-title">翻訳プリファレンス</div>
+        <div class="section-desc">Bridge が他ロールの発言をあなたに翻訳するとき、どの情報を重視するか設定します。</div>
+        <div class="toggle-row">
+          <div class="toggle-label">UXインパクト分析<small>経営層の要件変更がUXに与える影響を自動で注記</small></div>
+          <label class="toggle"><input type="checkbox" id="des-pref-ux" checked><span class="slider"></span></label>
+        </div>
+        <div class="toggle-row">
+          <div class="toggle-label">技術制約のビジュアル説明<small>エンジニアの技術制約をデザイン観点で翻訳</small></div>
+          <label class="toggle"><input type="checkbox" id="des-pref-tech" checked><span class="slider"></span></label>
+        </div>
+        <div class="toggle-row">
+          <div class="toggle-label">アクセシビリティチェック<small>翻訳時にWCAG準拠の観点を自動付与</small></div>
+          <label class="toggle"><input type="checkbox" id="des-pref-a11y"><span class="slider"></span></label>
+        </div>
+        <div class="toggle-row">
+          <div class="toggle-label">レスポンシブ考慮事項<small>要件変更のレスポンシブ対応への影響を注記</small></div>
+          <label class="toggle"><input type="checkbox" id="des-pref-responsive" checked><span class="slider"></span></label>
+        </div>
+      </div>
+      <div class="section">
+        <div class="section-title">使用ツール</div>
+        <div class="section-desc">デザインワークフローで使用しているツールを登録します。</div>
+        <div class="form-group">
+          <label>デザインツール</label>
+          <div class="tags-input" id="des-tools-tags"><input type="text" placeholder="Enter で追加（例: Figma, Sketch, Adobe XD）"></div>
+        </div>
+        <div class="form-group">
+          <label>プロトタイピングツール <span class="optional">（任意）</span></label>
+          <div class="tags-input" id="des-proto-tags"><input type="text" placeholder="Enter で追加（例: ProtoPie, Principle）"></div>
+        </div>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-secondary" onclick="resetPanel('designer')">リセット</button>
+        <button class="btn btn-primary" onclick="savePanel('designer')">保存する</button>
+      </div>
+    </div>
+
+    <!-- ═══ Management Panel ═══ -->
+    <div id="panel-management" class="panel" role="tabpanel">
+      <div class="content-header">
+        <h2>経営層設定</h2>
+        <p>KPI指標やレポート設定を行い、Bridgeが技術・デザインの進捗をビジネス観点で翻訳できるようにします。</p>
+      </div>
+      <div class="section">
+        <div class="section-title">KPI指標</div>
+        <div class="section-desc">重視しているKPIを登録すると、Bridgeが技術的な報告をKPI文脈で翻訳します。</div>
+        <div class="form-group">
+          <label>重要KPI</label>
+          <div class="tags-input" id="mng-kpi-tags"><input type="text" placeholder="Enter で追加（例: MRR, DAU, Churn Rate）"></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>今期の最重要目標</label>
+            <input type="text" id="mng-goal" placeholder="例: ARR 1億円達成">
+          </div>
+          <div class="form-group">
+            <label>報告頻度</label>
+            <select id="mng-report-freq">
+              <option value="daily">毎日</option>
+              <option value="weekly" selected>毎週</option>
+              <option value="biweekly">隔週</option>
+              <option value="monthly">毎月</option>
+            </select>
+          </div>
+        </div>
+      </div>
+      <div class="section">
+        <div class="section-title">翻訳プリファレンス</div>
+        <div class="section-desc">Bridge がエンジニアやデザイナーの発言をあなたに翻訳するとき、どの情報を重視するか設定します。</div>
+        <div class="toggle-row">
+          <div class="toggle-label">ROI / コスト換算<small>技術的な工数をコスト・ROI観点で翻訳</small></div>
+          <label class="toggle"><input type="checkbox" id="mng-pref-roi" checked><span class="slider"></span></label>
+        </div>
+        <div class="toggle-row">
+          <div class="toggle-label">スケジュール影響<small>技術的リスクや変更をスケジュール影響として要約</small></div>
+          <label class="toggle"><input type="checkbox" id="mng-pref-schedule" checked><span class="slider"></span></label>
+        </div>
+        <div class="toggle-row">
+          <div class="toggle-label">競合比較の文脈追加<small>デザイン提案を競合サービスとの比較で補足</small></div>
+          <label class="toggle"><input type="checkbox" id="mng-pref-competitive"><span class="slider"></span></label>
+        </div>
+        <div class="toggle-row">
+          <div class="toggle-label">技術用語の自動簡略化<small>専門用語を平易なビジネス用語に置換</small></div>
+          <label class="toggle"><input type="checkbox" id="mng-pref-simplify" checked><span class="slider"></span></label>
+        </div>
+      </div>
+      <div class="section">
+        <div class="section-title">レポート設定</div>
+        <div class="section-desc">定期レポートのフォーマットと配信先を設定します。</div>
+        <div class="form-group">
+          <label>レポート形式</label>
+          <select id="mng-report-format">
+            <option value="summary">サマリー（1ページ）</option>
+            <option value="detailed" selected>詳細レポート</option>
+            <option value="dashboard">ダッシュボードリンク</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>配信先（Slack / メール） <span class="optional">（任意）</span></label>
+          <input type="text" id="mng-notify" placeholder="例: #management-reports or ceo@example.com">
+        </div>
+        <div class="form-group">
+          <label>レポートに含める項目</label>
+          <div class="toggle-row"><div class="toggle-label">DORA指標</div><label class="toggle"><input type="checkbox" id="mng-report-dora" checked><span class="slider"></span></label></div>
+          <div class="toggle-row"><div class="toggle-label">デザイン進捗（Figma）</div><label class="toggle"><input type="checkbox" id="mng-report-figma" checked><span class="slider"></span></label></div>
+          <div class="toggle-row"><div class="toggle-label">AI活用状況</div><label class="toggle"><input type="checkbox" id="mng-report-ai"><span class="slider"></span></label></div>
+        </div>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-secondary" onclick="resetPanel('management')">リセット</button>
+        <button class="btn btn-primary" onclick="savePanel('management')">保存する</button>
+      </div>
+    </div>
+
+    <!-- ═══ Projects Panel ═══ -->
+    <div id="panel-projects" class="panel" role="tabpanel">
+      <div class="content-header">
+        <h2>プロジェクト管理</h2>
+        <p>プロジェクトの一覧、メンバーアサイン、外注業者の権限管理を行います。経営層のみが編集可能です。</p>
+      </div>
+
+      <!-- Project 1: bk-pay-match -->
+      <div class="project-card">
+        <div class="project-card-header">
+          <h3>BK Pay Match</h3>
+          <span class="project-status active">稼働中</span>
+        </div>
+        <div class="project-card-desc">P2P仮想通貨決済マッチングシステム</div>
+        <div class="project-card-meta">
+          <span>進捗: <strong>78%</strong></span>
+          <span>Sprint: <strong>12</strong></span>
+          <span>メンバー: <strong>4名</strong></span>
+        </div>
+
+        <div class="section-title">チームメンバー</div>
+        <div class="member-list">
+          <div class="member-row">
+            <span class="member-role-icon">💼</span>
+            <span class="member-name">KK</span>
+            <span class="member-label">経営企画</span>
+            <span class="member-role-badge mng">経営層</span>
+          </div>
+          <div class="member-row">
+            <span class="member-role-icon">💻</span>
+            <span class="member-name">YT</span>
+            <span class="member-label">開発チーム</span>
+            <span class="member-role-badge eng">エンジニア</span>
+          </div>
+          <div class="member-row">
+            <span class="member-role-icon">🎨</span>
+            <span class="member-name">MS</span>
+            <span class="member-label">デザインチーム</span>
+            <span class="member-role-badge des">デザイナー</span>
+          </div>
+        </div>
+
+        <div class="contractor-section">
+          <div class="contractor-section-label">🔧 外注業者</div>
+          <div class="member-list">
+            <div class="member-row">
+              <span class="member-role-icon">🔧</span>
+              <span class="member-name">TN</span>
+              <span class="member-label">外注（フロント実装）</span>
+              <span class="member-role-badge con">外注</span>
+            </div>
+          </div>
+          <div class="permission-grid">
+            <div class="permission-item"><input type="checkbox" checked disabled> タスク閲覧</div>
+            <div class="permission-item"><input type="checkbox" checked disabled> Figma閲覧</div>
+            <div class="permission-item"><input type="checkbox" disabled> コスト情報</div>
+            <div class="permission-item"><input type="checkbox" disabled> KPI・DORA指標</div>
+            <div class="permission-item"><input type="checkbox" disabled> 経営判断事項</div>
+            <div class="permission-item"><input type="checkbox" checked disabled> PR・Issue投稿</div>
+          </div>
+          <button class="add-member-btn" onclick="showToast('実環境ではメンバー追加フォームが表示されます')">+ 外注業者を追加</button>
+        </div>
+      </div>
+
+      <!-- Project 2: Emperor Baccarat -->
+      <div class="project-card">
+        <div class="project-card-header">
+          <h3>Emperor Baccarat</h3>
+          <span class="project-status active">稼働中</span>
+        </div>
+        <div class="project-card-desc">バカラ戦略分析ツール</div>
+        <div class="project-card-meta">
+          <span>進捗: <strong>62%</strong></span>
+          <span>Sprint: <strong>8</strong></span>
+          <span>メンバー: <strong>4名</strong></span>
+        </div>
+
+        <div class="section-title">チームメンバー</div>
+        <div class="member-list">
+          <div class="member-row">
+            <span class="member-role-icon">💼</span>
+            <span class="member-name">KK</span>
+            <span class="member-label">経営企画</span>
+            <span class="member-role-badge mng">経営層</span>
+          </div>
+          <div class="member-row">
+            <span class="member-role-icon">💻</span>
+            <span class="member-name">SK</span>
+            <span class="member-label">開発チーム</span>
+            <span class="member-role-badge eng">エンジニア</span>
+          </div>
+          <div class="member-row">
+            <span class="member-role-icon">🎨</span>
+            <span class="member-name">AM</span>
+            <span class="member-label">UIデザイン</span>
+            <span class="member-role-badge des">デザイナー</span>
+          </div>
+        </div>
+
+        <div class="contractor-section">
+          <div class="contractor-section-label">🔧 外注業者</div>
+          <div class="member-list">
+            <div class="member-row">
+              <span class="member-role-icon">🔧</span>
+              <span class="member-name">HM</span>
+              <span class="member-label">外注（バックエンド）</span>
+              <span class="member-role-badge con">外注</span>
+            </div>
+          </div>
+          <div class="permission-grid">
+            <div class="permission-item"><input type="checkbox" checked disabled> タスク閲覧</div>
+            <div class="permission-item"><input type="checkbox" disabled> Figma閲覧</div>
+            <div class="permission-item"><input type="checkbox" disabled> コスト情報</div>
+            <div class="permission-item"><input type="checkbox" disabled> KPI・DORA指標</div>
+            <div class="permission-item"><input type="checkbox" disabled> 経営判断事項</div>
+            <div class="permission-item"><input type="checkbox" checked disabled> PR・Issue投稿</div>
+          </div>
+          <button class="add-member-btn" onclick="showToast('実環境ではメンバー追加フォームが表示されます')">+ 外注業者を追加</button>
+        </div>
+      </div>
+
+      <!-- Project 3: BK AI Workplace -->
+      <div class="project-card">
+        <div class="project-card-header">
+          <h3>BK AI Workplace</h3>
+          <span class="project-status planning">計画中</span>
+        </div>
+        <div class="project-card-desc">AI活用可視化プラットフォーム</div>
+        <div class="project-card-meta">
+          <span>進捗: <strong>35%</strong></span>
+          <span>フェーズ: <strong>P1</strong></span>
+          <span>メンバー: <strong>3名</strong></span>
+        </div>
+
+        <div class="section-title">チームメンバー</div>
+        <div class="member-list">
+          <div class="member-row">
+            <span class="member-role-icon">💼</span>
+            <span class="member-name">KK</span>
+            <span class="member-label">経営企画</span>
+            <span class="member-role-badge mng">経営層</span>
+          </div>
+          <div class="member-row">
+            <span class="member-role-icon">💻</span>
+            <span class="member-name">RT</span>
+            <span class="member-label">インフラチーム</span>
+            <span class="member-role-badge eng">エンジニア</span>
+          </div>
+          <div class="member-row">
+            <span class="member-role-icon">🎨</span>
+            <span class="member-name">MS</span>
+            <span class="member-label">デザインチーム</span>
+            <span class="member-role-badge des">デザイナー</span>
+          </div>
+        </div>
+
+        <div class="contractor-section">
+          <div class="contractor-section-label">🔧 外注業者</div>
+          <p style="font-size:0.82rem;color:var(--muted);padding:8px 0;">このプロジェクトには外注業者がアサインされていません。</p>
+          <button class="add-member-btn" onclick="showToast('実環境ではメンバー追加フォームが表示されます')">+ 外注業者を追加</button>
+        </div>
+      </div>
+
+      <button class="btn btn-primary" style="width:100%;margin-top:8px;" onclick="showToast('実環境ではプロジェクト作成フォームが表示されます')">+ 新しいプロジェクトを追加</button>
+    </div>
+
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast">設定を保存しました</div>
+
+<script>
+// ── Dirty tracking ──
+let currentDirty = false;
+function markDirty() { currentDirty = true; }
+
+// ── Tab switching ──
+function switchTab(tabId, e) {
+  if (currentDirty && !confirm('未保存の変更があります。破棄してタブを切り替えますか？')) return;
+  currentDirty = false;
+  document.querySelectorAll('.tab-btn').forEach(b => { b.classList.remove('active'); b.setAttribute('aria-selected', 'false'); });
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  e.currentTarget.classList.add('active');
+  e.currentTarget.setAttribute('aria-selected', 'true');
+  document.getElementById('panel-' + tabId).classList.add('active');
+}
+
+// ── Tags input ──
+document.querySelectorAll('.tags-input').forEach(container => {
+  const input = container.querySelector('input');
+  if (!input) return;
+  input.addEventListener('keydown', e => {
+    if (e.key === 'Enter' && input.value.trim()) {
+      e.preventDefault();
+      addTag(container, input.value.trim());
+      input.value = '';
+    }
+    if (e.key === 'Backspace' && !input.value) {
+      const tags = container.querySelectorAll('.tag');
+      if (tags.length) tags[tags.length - 1].remove();
+    }
+  });
+  container.addEventListener('click', () => input.focus());
+});
+
+function addTag(container, text) {
+  const existing = getTagValuesFromContainer(container);
+  if (existing.includes(text)) return;
+  const input = container.querySelector('input');
+  const tag = document.createElement('span');
+  tag.className = 'tag';
+  const label = document.createElement('span');
+  label.className = 'tag-label';
+  label.textContent = text;
+  const remove = document.createElement('span');
+  remove.className = 'remove';
+  remove.textContent = '\u00d7';
+  remove.addEventListener('click', () => { tag.remove(); markDirty(); });
+  tag.appendChild(label);
+  tag.appendChild(remove);
+  container.insertBefore(tag, input);
+  markDirty();
+}
+
+function getTagValuesFromContainer(container) {
+  return Array.from(container.querySelectorAll('.tag .tag-label')).map(t => t.textContent.trim());
+}
+function getTagValues(containerId) {
+  return getTagValuesFromContainer(document.getElementById(containerId));
+}
+function setTagValues(containerId, values) {
+  const container = document.getElementById(containerId);
+  container.querySelectorAll('.tag').forEach(t => t.remove());
+  (values || []).forEach(v => addTag(container, v));
+}
+
+// ── Save / Load ──
+const FIELDS = {
+  engineer: {
+    texts: ['eng-repo', 'eng-branch', 'eng-coverage', 'eng-pr-lines', 'eng-review-notes'],
+    selects: ['eng-branch-strategy'],
+    checks: ['eng-pref-feasibility', 'eng-pref-design', 'eng-pref-perf', 'eng-pref-estimate'],
+    tags: ['eng-stack-tags', 'eng-infra-tags']
+  },
+  designer: {
+    texts: ['des-figma-url', 'des-figma-token', 'des-figma-project', 'des-system-name'],
+    selects: [],
+    checks: ['des-pref-ux', 'des-pref-tech', 'des-pref-a11y', 'des-pref-responsive'],
+    tags: ['des-color-tags', 'des-font-tags', 'des-tools-tags', 'des-proto-tags']
+  },
+  management: {
+    texts: ['mng-goal', 'mng-notify'],
+    selects: ['mng-report-freq', 'mng-report-format'],
+    checks: ['mng-pref-roi', 'mng-pref-schedule', 'mng-pref-competitive', 'mng-pref-simplify',
+             'mng-report-dora', 'mng-report-figma', 'mng-report-ai'],
+    tags: ['mng-kpi-tags']
+  }
+};
+
+function savePanel(role) {
+  const cfg = FIELDS[role];
+  for (const id of cfg.texts) {
+    const el = document.getElementById(id);
+    if (el.type === 'url' && el.value && !isValidUrl(el.value)) {
+      el.focus();
+      showToast('正しいURLを入力してください', true);
+      return;
+    }
+  }
+  const data = {};
+  cfg.texts.forEach(id => { data[id] = document.getElementById(id).value; });
+  cfg.selects.forEach(id => { data[id] = document.getElementById(id).value; });
+  cfg.checks.forEach(id => { data[id] = document.getElementById(id).checked; });
+  cfg.tags.forEach(id => { data[id] = getTagValues(id); });
+  localStorage.setItem('bridge-settings-' + role, JSON.stringify(data));
+  currentDirty = false;
+  showToast();
+}
+
+function isValidUrl(str) {
+  try { const u = new URL(str); return ['http:', 'https:'].includes(u.protocol); }
+  catch { return false; }
+}
+
+function loadPanel(role) {
+  const raw = localStorage.getItem('bridge-settings-' + role);
+  if (!raw) return;
+  const data = JSON.parse(raw);
+  const cfg = FIELDS[role];
+  cfg.texts.forEach(id => { if (data[id] !== undefined) document.getElementById(id).value = data[id]; });
+  cfg.selects.forEach(id => { if (data[id] !== undefined) document.getElementById(id).value = data[id]; });
+  cfg.checks.forEach(id => { if (data[id] !== undefined) document.getElementById(id).checked = data[id]; });
+  cfg.tags.forEach(id => { if (data[id]) setTagValues(id, data[id]); });
+}
+
+function resetPanel(role) {
+  if (!confirm('この設定をリセットしますか？ 入力済みの値はすべて消去されます。')) return;
+  localStorage.removeItem('bridge-settings-' + role);
+  const cfg = FIELDS[role];
+  cfg.texts.forEach(id => { document.getElementById(id).value = ''; });
+  cfg.selects.forEach(id => { document.getElementById(id).selectedIndex = 0; });
+  cfg.checks.forEach(id => {
+    const el = document.getElementById(id);
+    el.checked = el.defaultChecked;
+  });
+  cfg.tags.forEach(id => {
+    document.getElementById(id).querySelectorAll('.tag').forEach(t => t.remove());
+  });
+  currentDirty = false;
+  showToast('設定をリセットしました');
+}
+
+function showToast(msg, isError) {
+  const toast = document.getElementById('toast');
+  toast.textContent = msg || '設定を保存しました';
+  toast.style.background = isError ? 'var(--red)' : 'var(--green)';
+  toast.classList.add('show');
+  setTimeout(() => toast.classList.remove('show'), 2500);
+}
+
+// Load all on page load
+['engineer', 'designer', 'management'].forEach(loadPanel);
+
+// Dirty tracking for all inputs
+document.querySelectorAll('input, select, textarea').forEach(el => {
+  el.addEventListener('input', markDirty);
+  el.addEventListener('change', markDirty);
+});
+
+// Warn on page leave
+window.addEventListener('beforeunload', e => {
+  if (currentDirty) { e.preventDefault(); e.returnValue = ''; }
+});
+</script>
+</body>
+</html>
